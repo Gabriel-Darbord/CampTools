@@ -1,0 +1,147 @@
+using SharpPluginLoader.Core;
+using SharpPluginLoader.Core.Memory;
+
+namespace MenuTools;
+
+// Faster menus. The game updates its objects ("units") on 32 move lines held
+// by the sMhUnit singleton; each line has a speed factor (mDeltaTime, normally
+// 1) that scales the frame time of every unit on it. All menus (uGUI...) are
+// units on one line, shared with HUD parts and some visual effects; the
+// interpolating camera behind the quest counter and NPC pans is alone on
+// another. While a menu is on screen this raises both factors and puts them
+// back to 1 when the last menu closes (layout from the game's own type data:
+// sUnit.mMoveLine at +0x38, 0xF8 apart; MoveLine.mDeltaTime +0x64; checked
+// live on 2026-12-19). Lines are found by what they hold, not by number, and
+// the line type is checked by name before anything is written.
+internal sealed class MenuSpeed
+{
+    private const int Lines = 32, LinesOffset = 0x38, LineSize = 0xF8, LineFactor = 0x64, LineTop = 0x48;
+    private const int UnitNext = 0x30, UnitFlags = 0x14, MaxUnits = 5000;
+    private const string CameraClass = "uInterpolationCamera";
+
+    private nint _system;
+    private int _guiLine = -1, _cameraLine = -1;
+    private readonly Dictionary<nint, string> _classes = new();      // vtable -> class name
+    private readonly Dictionary<int, float> _written = new();        // line -> factor we wrote
+    private readonly HashSet<int> _leftAlone = new();                // lines found at another speed (logged once)
+    private readonly List<string> _open = new();
+    private string _lastOpen = "";
+    private long _nextSearch;
+
+    public string Error { get; private set; } = "";
+    public string OpenMenus { get; private set; } = "none";
+    public float Applied { get; private set; } = 1;
+    public bool CameraFound => _cameraLine >= 0;
+
+    public void Update(Settings settings, bool inQuest)
+    {
+        if (Error.Length > 0) return;
+        if (_guiLine < 0 && !Find()) { OpenMenus = "menus not found yet"; return; }
+
+        _open.Clear();
+        int guiUnits = 0;
+        foreach (var unit in Units(_guiLine))
+        {
+            var name = ClassOf(unit);
+            if (!MenuRules.IsGui(name)) continue;
+            guiUnits++;
+            if (MenuRules.CountsAsMenu(name) && MenuRules.Shown(MemoryUtil.Read<uint>(unit + UnitFlags))) _open.Add(name);
+        }
+        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = -1; return; }   // the game rebuilt its lines: search again
+
+        float wanted = MenuRules.Wanted(settings, _open.Count, inQuest);
+        Set(_guiLine, wanted);
+        if (_cameraLine >= 0) Set(_cameraLine, settings.Camera ? wanted : 1);
+        Applied = wanted;
+
+        OpenMenus = MenuRules.Describe(_open);
+        if (OpenMenus != _lastOpen)
+        {
+            _lastOpen = OpenMenus;
+            Log.Info($"[MenuTools] Menus open: {OpenMenus}; speed x{wanted:0.##}" + (inQuest ? " (in a quest)" : ""));
+        }
+    }
+
+    // Puts back every factor this mod changed, if it still holds our value.
+    public void Restore()
+    {
+        foreach (var line in _written.Keys.ToArray()) Set(line, 1);
+        Applied = 1;
+    }
+
+    private void Set(int line, float factor)
+    {
+        nint address = Line(line) + LineFactor;
+        float current = MemoryUtil.Read<float>(address);
+        if (factor == 1)
+        {
+            if (_written.Remove(line, out var ours) && current == ours) MemoryUtil.GetRef<float>(address) = 1f;
+            return;
+        }
+        if (!_written.ContainsKey(line) && current != 1)
+        {
+            // Someone else (the game or another mod) slowed or sped this line: leave it.
+            if (_leftAlone.Add(line)) Log.Info($"[MenuTools] Line {line} runs at x{current:0.##}, not changing it.");
+            return;
+        }
+        if (current != factor) MemoryUtil.GetRef<float>(address) = factor;
+        _written[line] = factor;
+    }
+
+    private bool Find()
+    {
+        if (Environment.TickCount64 < _nextSearch) return false;
+        _nextSearch = Environment.TickCount64 + 2000;
+
+        var system = SingletonManager.GetSingleton("sMhUnit");
+        if (system is null || system.Instance == 0) return false;
+        _system = system.Instance;
+        var lineType = new MtObject(Line(0)).GetDti()?.Name;
+        if (lineType != "sUnit::MoveLine")
+        {
+            Error = $"unexpected game layout (line type {lineType ?? "none"}), menu speed off";
+            Log.Error($"[MenuTools] {Error}");
+            return false;
+        }
+
+        int bestGui = 0;
+        _guiLine = _cameraLine = -1;
+        for (int line = 0; line < Lines; line++)
+        {
+            int gui = 0, total = 0, cameras = 0;
+            foreach (var unit in Units(line))
+            {
+                var name = ClassOf(unit);
+                total++;
+                if (MenuRules.IsGui(name)) gui++;
+                if (name == CameraClass) cameras++;
+            }
+            if (gui > bestGui) { bestGui = gui; _guiLine = line; }
+            if (cameras > 0 && cameras == total) _cameraLine = line;   // only a line that holds nothing else
+        }
+        if (_guiLine < 0) return false;
+        Log.Info($"[MenuTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}." : "not found (menus only)."));
+        return true;
+    }
+
+    private nint Line(int index) => _system + LinesOffset + index * LineSize;
+
+    private IEnumerable<nint> Units(int line)
+    {
+        nint unit = MemoryUtil.Read<nint>(Line(line) + LineTop);
+        for (int count = 0; unit != 0 && count < MaxUnits; count++)
+        {
+            yield return unit;
+            unit = MemoryUtil.Read<nint>(unit + UnitNext);
+        }
+    }
+
+    private string ClassOf(nint unit)
+    {
+        nint vtable = MemoryUtil.Read<nint>(unit);
+        if (_classes.TryGetValue(vtable, out var name)) return name;
+        name = new MtObject(unit).GetDti()?.Name ?? "";
+        _classes[vtable] = name;
+        return name;
+    }
+}

@@ -1,0 +1,49 @@
+# MenuTools
+
+A SharpPluginLoader 2.0.0 plugin for Monster Hunter: World that makes the
+game's own menus less tedious. Local only.
+
+## Faster menus
+
+While a menu is on screen (quest counter, quest board, start menu, equipment
+box, filters, ...) its animations run faster, x3 by default, and so do the
+camera pans at the quest counter and around NPCs. Everything goes back to
+normal speed when the last menu closes.
+
+Settings are in the F9 menu, section "Menus": on/off, speed (x1 to x8),
+camera pans too, during quests too. They are kept in
+`%APPDATA%\MenuTools\settings.json`.
+
+How it works: the game updates its objects on 32 "move lines", each with a
+speed factor (normally 1). All menus share one line, the interpolating camera
+has its own. While a menu is shown (its unit's "shown" flag), MenuTools raises
+both factors and sets them back to 1 afterwards. The lines are found by what
+they hold, and the line type is checked by name before anything is written.
+The menu line also carries HUD parts and some visual effects, so while a menu
+is open those run faster too.
+
+The game log (`nativePC\plugins\CSharp\Loader\SharpPluginLoader.log`) gets a
+`[MenuTools] Menus open: ...` line each time the set of open menus changes.
+
+## Planned
+
+- Bulk-delete investigations by criteria, with a preview and a save copy.
+- Alphabetical (searchable) skill list for decoration sorting and filters.
+
+## Build
+
+`Build.cmd` builds with the local .NET 8 SDK in `.tools\dotnet` (copied from
+HunterTools' toolchain; git-ignored), runs the offline checks and stages
+`artifacts\package\nativePC\plugins\CSharp\MenuTools\MenuTools.dll` with
+`artifacts\package\manifest.json`. Compile references are in
+`vendor\spl-2.0.0` (hashes in `references.lock.json`; not shipped).
+
+## Status
+
+### 0.1.0 (2026-12-19, in progress, not released)
+
+- Faster menus and camera pans while a menu is open.
+- Tried live before building: line factor x3 on the menu and camera lines for
+  3 minutes from an outside script; the user found the menus faster.
+- Not tried in game as a plugin: menu detection (which menus count), the
+  camera line search, during-quests option, restore on close and on unload.
