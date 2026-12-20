@@ -33,6 +33,13 @@ decides what to do from the deficits against the stock targets.
 | Tickets d'alchimie / fusion (?) | Alchemy, melding | chosen items | tickets, melding points |
 | Ravitaillement | Resupply | the bag refilled from the box | box stock |
 
+After each quest (the user's ask, 2026-12-20): settings to Take all or Sell
+all on the reward screen automatically, and to identify automatically (what
+"identify" covers is being recorded). Planned through the reward screen's own
+actions, so the game's rules (box full, prices) apply; a notice says what was
+done. Sell all is off by default and, being irreversible, asks in game once
+per session before its first use.
+
 Other hub chores, not stock sources but part of the round: Cantine (eat,
 optionally with a meal ticket, for everyone or just the hunter: a setting),
 Bestiaire (open new entries), Intendance (hand in ready requests and
