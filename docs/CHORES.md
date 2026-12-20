@@ -74,3 +74,9 @@ which save fields that chore changed. Known from SharpPluginLoader's
   rewritten (`{id, count}`-like pairs shifted by one entry, e.g. 851/25,
   1004/120, 1008/60): unknown, perhaps a recent-items list. To redo with a
   set that really refills.
+- 20:04:32-35, the user's extra chore: the canteen meal (menus Kitchen00,
+  Kitchen01, KitchenInfo): zenny +0x94 -150; nothing else in the save (the
+  meal's effect lives outside the save). Auto-meal will need the game's own
+  "eat" call, not a save field.
+- 20:04:24, unknown small change before that (menus only CommonButtonAssign):
+  +0xF60E8 3 -> 4 and +0xF62E8 float 45 -> 80.
