@@ -1,4 +1,4 @@
-# MenuTools
+# CampTools
 
 Read README.md first. Comfort for the game's own menus (faster animations;
 later: bulk-deleting investigations, sorted skill lists). Started 2026-12-19

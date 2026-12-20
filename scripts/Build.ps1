@@ -1,5 +1,5 @@
-# Builds MenuTools, runs the offline checks and stages the package:
-# artifacts/package/nativePC/plugins/CSharp/MenuTools/MenuTools.dll,
+# Builds CampTools, runs the offline checks and stages the package:
+# artifacts/package/nativePC/plugins/CSharp/CampTools/CampTools.dll,
 # its manifest (artifacts/package/manifest.json) and the pointer artifacts/package.json.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -17,29 +17,29 @@ foreach ($entry in $lock.vendor.sha256.PSObject.Properties) {
 }
 Push-Location $root
 try {
-    foreach ($project in 'src\MenuTools\MenuTools.csproj', 'tools\Checks\Checks.csproj') {
+    foreach ($project in 'src\CampTools\CampTools.csproj', 'tools\Checks\Checks.csproj') {
         & $dotnet restore $project --configfile (Join-Path $root 'NuGet.Config') --nologo
         if ($LASTEXITCODE -ne 0) { throw "Restore failed: $project" }
     }
-    & $dotnet build 'src\MenuTools\MenuTools.csproj' --configuration Release --no-restore --nologo
+    & $dotnet build 'src\CampTools\CampTools.csproj' --configuration Release --no-restore --nologo
     if ($LASTEXITCODE -ne 0) { throw 'Build failed.' }
     & $dotnet run --project 'tools\Checks\Checks.csproj' --configuration Release --no-restore
     if ($LASTEXITCODE -ne 0) { throw 'Offline checks failed.' }
 
-    [xml]$csproj = Get-Content 'src\MenuTools\MenuTools.csproj'
+    [xml]$csproj = Get-Content 'src\CampTools\CampTools.csproj'
     $version = $csproj.Project.PropertyGroup.Version
     $package = Join-Path $root 'artifacts\package'
-    $pluginDir = Join-Path $package 'nativePC\plugins\CSharp\MenuTools'
+    $pluginDir = Join-Path $package 'nativePC\plugins\CSharp\CampTools'
     if (Test-Path -LiteralPath $package) { Remove-Item -LiteralPath $package -Recurse -Force }
     New-Item -ItemType Directory -Path $pluginDir -Force | Out-Null
-    Copy-Item 'src\MenuTools\bin\Release\net8.0\MenuTools.dll' $pluginDir
+    Copy-Item 'src\CampTools\bin\Release\net8.0\CampTools.dll' $pluginDir
     $files = Get-ChildItem -LiteralPath $package -Recurse -File | ForEach-Object {
         $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
         [ordered]@{ relative = $_.FullName.Substring($package.Length + 1).Replace('\', '/'); source = $_.FullName; hash = $hash; sha256 = $hash }
     }
-    $manifest = [ordered]@{ schema = 1; packageKind = 'MenuTools'; version = $version; runtimeValidated = $false
+    $manifest = [ordered]@{ schema = 1; packageKind = 'CampTools'; version = $version; runtimeValidated = $false
         loaderRelease = '2.0.0'; loaderCoreSha256 = $lock.vendor.sha256.'SharpPluginLoader.Core.dll'; files = @($files) }
     [IO.File]::WriteAllText((Join-Path $package 'manifest.json'), ($manifest | ConvertTo-Json -Depth 5))
     [IO.File]::WriteAllText((Join-Path $root 'artifacts\package.json'), (@{ manifest = (Join-Path $package 'manifest.json') } | ConvertTo-Json))
-    Write-Host "Staged MenuTools $version at $pluginDir"
+    Write-Host "Staged CampTools $version at $pluginDir"
 } finally { Pop-Location }

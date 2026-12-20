@@ -1,4 +1,4 @@
-namespace MenuTools;
+namespace CampTools;
 
 // Pure rules, compiled into the offline checks too (tools/Checks).
 public static class MenuRules

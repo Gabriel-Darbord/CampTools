@@ -6,6 +6,6 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../src/MenuTools/MenuRules.cs" />
+    <Compile Include="../../src/CampTools/MenuRules.cs" />
   </ItemGroup>
 </Project>

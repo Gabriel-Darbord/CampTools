@@ -1,10 +1,10 @@
 using System.Text.RegularExpressions;
 using ImGuiNET;
 
-namespace MenuTools;
+namespace CampTools;
 
 // Sliders that take a typed value and reset on right-click. Same behaviour in
-// BeTheMonster, MonsterSpawner, HunterTools and MenuTools (each repository has its own
+// BeTheMonster, MonsterSpawner, HunterTools and CampTools (each repository has its own
 // copy). Double-click (or Ctrl+click, ImGui's own) turns the slider into a
 // text field: type a number in the slider's own units (x25, 120 %), Enter or
 // a click elsewhere applies it, Escape cancels; the value is kept within the

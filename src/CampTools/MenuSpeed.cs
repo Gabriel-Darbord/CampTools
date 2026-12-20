@@ -2,7 +2,7 @@ using SharpPluginLoader.Core;
 using SharpPluginLoader.Core.Memory;
 using System.Numerics;
 
-namespace MenuTools;
+namespace CampTools;
 
 // Faster menus. The game updates its objects ("units") on 32 move lines held
 // by the sMhUnit singleton; each line has a speed factor (mDeltaTime, normally
@@ -94,7 +94,7 @@ internal sealed class MenuSpeed
         if (OpenMenus != _lastOpen)
         {
             _lastOpen = OpenMenus;
-            Log.Info($"[MenuTools] Menus open: {OpenMenus}; speed x{wanted:0.##}" + (inQuest ? " (in a quest)" : ""));
+            Log.Info($"[CampTools] Menus open: {OpenMenus}; speed x{wanted:0.##}" + (inQuest ? " (in a quest)" : ""));
         }
     }
 
@@ -135,7 +135,7 @@ internal sealed class MenuSpeed
                 _poogieHome = position;
                 _poogieVtable = MemoryUtil.Read<nint>(_poogie);
                 _poogieAway = true;
-                Log.Info("[MenuTools] Poogie sent away.");
+                Log.Info("[CampTools] Poogie sent away.");
             }
             position = _poogieHome with { Y = _poogieHome.Y - Banish };
             Poogie = "sent away";
@@ -145,7 +145,7 @@ internal sealed class MenuSpeed
             position = _poogieHome;
             _poogieAway = false;
             Poogie = "back";
-            Log.Info("[MenuTools] Poogie back.");
+            Log.Info("[CampTools] Poogie back.");
         }
     }
 
@@ -161,7 +161,7 @@ internal sealed class MenuSpeed
         if (!_written.ContainsKey(line) && current != 1)
         {
             // Someone else (the game or another mod) slowed or sped this line: leave it.
-            if (_leftAlone.Add(line)) Log.Info($"[MenuTools] Line {line} runs at x{current:0.##}, not changing it.");
+            if (_leftAlone.Add(line)) Log.Info($"[CampTools] Line {line} runs at x{current:0.##}, not changing it.");
             return;
         }
         if (current != factor) MemoryUtil.GetRef<float>(address) = factor;
@@ -180,7 +180,7 @@ internal sealed class MenuSpeed
         if (lineType != "sUnit::MoveLine")
         {
             Error = $"unexpected game layout (line type {lineType ?? "none"}), menu speed off";
-            Log.Error($"[MenuTools] {Error}");
+            Log.Error($"[CampTools] {Error}");
             return false;
         }
 
@@ -203,7 +203,7 @@ internal sealed class MenuSpeed
         }
         if (_mainCameraLine == _guiLine || _mainCameraLine == _cameraLine) _mainCameraLine = -1;
         if (_guiLine < 0) return false;
-        Log.Info($"[MenuTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}" : "not found") + (_mainCameraLine >= 0 ? $", main camera on line {_mainCameraLine}." : ", main camera not found."));
+        Log.Info($"[CampTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}" : "not found") + (_mainCameraLine >= 0 ? $", main camera on line {_mainCameraLine}." : ", main camera not found."));
         return true;
     }
 
@@ -218,7 +218,7 @@ internal sealed class MenuSpeed
             if (line == _guiLine || line == _cameraLine) continue;
             if (!Units(line).Any(u => ClassOf(u) == MainCameraClass)) continue;
             _mainCameraLine = line;
-            Log.Info($"[MenuTools] Main camera on line {line}.");
+            Log.Info($"[CampTools] Main camera on line {line}.");
             return;
         }
     }

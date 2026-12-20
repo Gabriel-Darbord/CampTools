@@ -1,6 +1,6 @@
 # Camp chores (planned, 2026-12-20)
 
-The user asked for MenuTools to do the chores of the hub between missions by
+The user asked for CampTools to do the chores of the hub between missions by
 itself. Their game is in French and they only know the French names, so this
 file gives the French name first.
 

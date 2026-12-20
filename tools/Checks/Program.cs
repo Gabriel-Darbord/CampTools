@@ -1,4 +1,4 @@
-using MenuTools;
+using CampTools;
 
 int failures = 0;
 void Require(bool condition, string message) { if (!condition) { failures++; Console.WriteLine("FAIL: " + message); } }
