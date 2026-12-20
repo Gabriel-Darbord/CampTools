@@ -90,3 +90,8 @@ which save fields that chore changed. Known from SharpPluginLoader's
 - 20:17:14, quest return (Reward menu) for reference: +0x10265C +10 (a
   points total?), +0x102718 4 -> 3, counters near +0x148558 +1 each
   (hunt/quest counts?), a float block near +0xF62A8 changed.
+- 20:18:11-21, alchemy ("Maka" menu, NumSelectPouch for the count): 10
+  tickets used at once: item box entry +0x3CB90 `{2686, 10}` cleared (so 2686
+  is the alchemy ticket the Vaporium gave), then rewards collected
+  (RewardsList): counts at +0x3F304..+0x3F734 went up by 1-2 (8 kinds): that
+  range of the box holds the alchemy results (decorations? to check by id).
