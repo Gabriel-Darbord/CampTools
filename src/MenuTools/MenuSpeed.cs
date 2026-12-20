@@ -25,8 +25,12 @@ internal sealed class MenuSpeed
     // 0.2.1: talking to an NPC (l'assistante, recorded 2026-12-20) plays about 5 s
     // with no menu on screen, only a uMhSimpleCamera added to the main camera's
     // line (it also appears for the quest-counter zoom and is gone otherwise).
-    // Outside quests, that camera counts as an open menu.
+    // Outside quests, that camera counts as an open menu, for 15 s at most per
+    // camera: one was once seen staying on that line until the next area load.
     private const string TalkCameraClass = "uMhSimpleCamera";
+    private const long TalkCameraMs = 15000;
+    private nint _talkCamera;
+    private long _talkCameraSince;
 
     private nint _system;
     private int _guiLine = -1, _cameraLine = -1, _mainCameraLine = -1;
@@ -74,7 +78,7 @@ internal sealed class MenuSpeed
         if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; _poogie = 0; return; }   // the game rebuilt its lines: search again
         UpdatePoogie(settings.NoPoogie);
 
-        bool talking = settings.Talks && !inQuest && _mainCameraLine >= 0 && Units(_mainCameraLine).Any(u => ClassOf(u) == TalkCameraClass);
+        bool talking = settings.Talks && !inQuest && _mainCameraLine >= 0 && TalkCameraFresh();
         if (talking) _open.Add("NPC camera");
         float wanted = MenuRules.Wanted(settings, _open.Count, inQuest);
         Set(_guiLine, wanted);
@@ -92,6 +96,13 @@ internal sealed class MenuSpeed
             _lastOpen = OpenMenus;
             Log.Info($"[MenuTools] Menus open: {OpenMenus}; speed x{wanted:0.##}" + (inQuest ? " (in a quest)" : ""));
         }
+    }
+
+    private bool TalkCameraFresh()
+    {
+        nint camera = Units(_mainCameraLine).FirstOrDefault(u => ClassOf(u) == TalkCameraClass);
+        if (camera != _talkCamera) { _talkCamera = camera; _talkCameraSince = Environment.TickCount64; }
+        return camera != 0 && Environment.TickCount64 - _talkCameraSince < TalkCameraMs;
     }
 
     // Puts back every factor this mod changed, if it still holds our value.
