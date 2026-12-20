@@ -170,4 +170,16 @@ which save fields that chore changed. Known from SharpPluginLoader's
   of one item bought at once for 8000 zenny (2 each): zenny +0x94 -8000,
   item box +0x396E4 1993 -> 5993. Nothing else in the save. The box holds
   more than 1000 of an item (5993 here), so 500-per-item targets fit.
+- 22:32:41, Ravitaillement redone after a mission (BoxItemMySet, confirm in
+  CommonSelectWindow): applying the set moves items both ways between the
+  bag and the box to match the set: bag slot at +0x3808C (count) 1 -> 2 with
+  the box entry +0x38A34 153 -> 152; the bag slot at +0x381E8 `{101, 20}`
+  (not in the set) emptied and the box +0x38FD4 1800 -> 1820 (item 101).
+  Bag slots are 0x10 apart from +0x38080 (id at +8, count at +0xC, per
+  SharpPluginLoader's item record). The list at +0xEDF68 was rewritten again
+  (`{id, count}`-like pairs shifting by one: 851/25, 1004/120, 1008/60,
+  1005/80, 20, 14...): still unknown (a shortcut or radial list? the
+  RingShortcutEditor menu opened right after).
+- The user answered "Not now" for alchemy/melding at 22:31 (it comes back
+  later in the list).
 
