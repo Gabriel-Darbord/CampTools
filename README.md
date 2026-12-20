@@ -53,7 +53,7 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
   than 15 in half a second (sampled every 250 ms), and holds it anyway after
   5 s.
 
-### 0.3.1 (2026-12-20, installed 2026-12-20: Poogie still moved around)
+### 0.3.1 (2026-12-20, installed 2026-12-20: no pause before the book; Poogie still moved around)
 
 From the user's test of 0.3.0:
 - "Keep Poogie still" replaces "Send Poogie away" (same setting, on by
