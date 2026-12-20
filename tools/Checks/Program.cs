@@ -10,6 +10,11 @@ foreach (var other in new[] { "uGUIHudRadar", "uGUIHudResultMenu", "uGUIChat", "
     Require(!MenuRules.CountsAsMenu(other), $"{other} should not count as a menu");
 Require(MenuRules.Shown(0x1b) && !MenuRules.Shown(0xb) && !MenuRules.Shown(0x9), "Shown bit");
 
+// The main camera's line is sped only without hunters, monsters or Palicoes on it.
+Require(MenuRules.SafeToSpeed(["uMhCamera", "uPlCombineArmor", "uGuideInsect", "uCatFace", "uMhModel"]), "Camera line seen in the field is safe");
+Require(!MenuRules.SafeToSpeed(["uMhCamera", "uPlayer"]) && !MenuRules.SafeToSpeed(["uMhCamera", "uEm001_00"]) && !MenuRules.SafeToSpeed(["uOtomo"]), "Hunter, monster, Palico not sped");
+Require(MenuRules.SafeToSpeed([]), "Empty line safe");
+
 // Speed limits and when it applies.
 Require(MenuRules.Speed(20) == MenuRules.MaxSpeed && MenuRules.Speed(.2f) == 1 && MenuRules.Speed(float.NaN) == MenuRules.DefaultSpeed, "Speed clamp");
 var on = new Settings { Speed = 4 };

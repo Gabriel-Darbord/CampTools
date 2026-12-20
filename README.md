@@ -30,7 +30,7 @@ The game log (`nativePC\plugins\CSharp\Loader\SharpPluginLoader.log`) gets a
 - Bulk-delete investigations by criteria, with a preview and a save copy.
 - Alphabetical (searchable) skill list for decoration sorting and filters.
 - Camp chores between missions: Argosy, Safari, botany (with "sol humide"), Vaporium, resupply, keeping 500 of every bag and item-set item and their recipe ingredients. Plan in `docs/CHORES.md`.
-- Quest counter: the second zoom after choosing new/join quest is not sped up yet.
+- (Done in 0.2.0: the quest-counter zoom.)
 
 ## Build
 
@@ -42,7 +42,16 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 
 ## Status
 
-### 0.1.0 (2026-12-19, in progress, not released)
+### 0.2.0 (2026-12-20, in progress, not released)
+
+- The zoom after "New quest" / "Join" at the quest counter runs faster too:
+  it is played by the main camera (uMhCamera), on a line of its own with armour
+  models and scoutflies (found with the workspace watcher). That line is sped
+  with the menus while it holds no hunter, monster or Palico ("Camera pans too"
+  covers it).
+- Not tried in game.
+
+### 0.1.0 (2026-12-19, tried: "It was faster, that's good")
 
 - Faster menus and camera pans while a menu is open.
 - Tried live before building: line factor x3 on the menu and camera lines for

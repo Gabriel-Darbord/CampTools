@@ -24,6 +24,11 @@ public static class MenuRules
     public static bool CountsAsMenu(string className) =>
         IsGui(className) && !NotMenus.Contains(className) && !NotMenuPrefixes.Any(p => className.StartsWith(p, StringComparison.Ordinal));
 
+    // A line may be sped with the menus only while it holds no hunter, monster or
+    // Palico (the main camera's line holds armour models, scoutflies and the like).
+    public static bool SafeToSpeed(IEnumerable<string> classNames) =>
+        !classNames.Any(c => c == "uPlayer" || c.StartsWith("uEm", StringComparison.Ordinal) || c.StartsWith("uOtomo", StringComparison.Ordinal));
+
     public static bool Shown(uint flags) => (flags & ShownBit) != 0;
 
     public static float Speed(float value) => float.IsFinite(value) ? Math.Clamp(value, MinSpeed, MaxSpeed) : DefaultSpeed;

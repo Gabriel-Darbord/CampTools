@@ -8,7 +8,10 @@ namespace MenuTools;
 // 1) that scales the frame time of every unit on it. All menus (uGUI...) are
 // units on one line, shared with HUD parts and some visual effects; the
 // interpolating camera behind the quest counter and NPC pans is alone on
-// another. While a menu is on screen this raises both factors and puts them
+// another; the main camera (uMhCamera), which plays the zoom after "New quest"
+// or "Join" at the counter (seen with the watcher on 2026-12-20), shares a
+// third line with armour models and scoutflies, and is sped only while that
+// line holds no hunter, monster or Palico. While a menu is on screen this raises both factors and puts them
 // back to 1 when the last menu closes (layout from the game's own type data:
 // sUnit.mMoveLine at +0x38, 0xF8 apart; MoveLine.mDeltaTime +0x64; checked
 // live on 2026-12-19). Lines are found by what they hold, not by number, and
@@ -17,10 +20,10 @@ internal sealed class MenuSpeed
 {
     private const int Lines = 32, LinesOffset = 0x38, LineSize = 0xF8, LineFactor = 0x64, LineTop = 0x48;
     private const int UnitNext = 0x30, UnitFlags = 0x14, MaxUnits = 5000;
-    private const string CameraClass = "uInterpolationCamera";
+    private const string CameraClass = "uInterpolationCamera", MainCameraClass = "uMhCamera";
 
     private nint _system;
-    private int _guiLine = -1, _cameraLine = -1;
+    private int _guiLine = -1, _cameraLine = -1, _mainCameraLine = -1;
     private readonly Dictionary<nint, string> _classes = new();      // vtable -> class name
     private readonly Dictionary<int, float> _written = new();        // line -> factor we wrote
     private readonly HashSet<int> _leftAlone = new();                // lines found at another speed (logged once)
@@ -47,11 +50,16 @@ internal sealed class MenuSpeed
             guiUnits++;
             if (MenuRules.CountsAsMenu(name) && MenuRules.Shown(MemoryUtil.Read<uint>(unit + UnitFlags))) _open.Add(name);
         }
-        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = -1; return; }   // the game rebuilt its lines: search again
+        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; return; }   // the game rebuilt its lines: search again
 
         float wanted = MenuRules.Wanted(settings, _open.Count, inQuest);
         Set(_guiLine, wanted);
         if (_cameraLine >= 0) Set(_cameraLine, settings.Camera ? wanted : 1);
+        if (_mainCameraLine >= 0)
+        {
+            bool safe = MenuRules.SafeToSpeed(Units(_mainCameraLine).Select(ClassOf));
+            Set(_mainCameraLine, settings.Camera && safe ? wanted : 1);
+        }
         Applied = wanted;
 
         OpenMenus = MenuRules.Describe(_open);
@@ -105,22 +113,25 @@ internal sealed class MenuSpeed
         }
 
         int bestGui = 0;
-        _guiLine = _cameraLine = -1;
+        _guiLine = _cameraLine = _mainCameraLine = -1;
         for (int line = 0; line < Lines; line++)
         {
-            int gui = 0, total = 0, cameras = 0;
+            int gui = 0, total = 0, cameras = 0, main = 0;
             foreach (var unit in Units(line))
             {
                 var name = ClassOf(unit);
                 total++;
                 if (MenuRules.IsGui(name)) gui++;
                 if (name == CameraClass) cameras++;
+                if (name == MainCameraClass) main++;
             }
             if (gui > bestGui) { bestGui = gui; _guiLine = line; }
             if (cameras > 0 && cameras == total) _cameraLine = line;   // only a line that holds nothing else
+            if (main > 0) _mainCameraLine = line;
         }
+        if (_mainCameraLine == _guiLine || _mainCameraLine == _cameraLine) _mainCameraLine = -1;
         if (_guiLine < 0) return false;
-        Log.Info($"[MenuTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}." : "not found (menus only)."));
+        Log.Info($"[MenuTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}" : "not found") + (_mainCameraLine >= 0 ? $", main camera on line {_mainCameraLine}." : ", main camera not found."));
         return true;
     }
 
