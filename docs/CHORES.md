@@ -65,8 +65,9 @@ which save fields that chore changed. Known from SharpPluginLoader's
   field per 0x10 slot, four slots), +0x103410 0 -> 1. The user confirmed it
   was the sol humide, the only item used: so the four fields are probably the
   four fertilisers' remaining time (in quests?), +1 each, and +0x103410 a
-  count of sol humide uses. A plain engrais is still to record (when one runs
-  out).
+  count of sol humide uses. A plain engrais does not need recording: the user always keeps sol
+  humide going, so the other engrais never run out (2026-12-20); auto-botany
+  only has to add sol humide.
 - 20:02:51-57, Vaporium ("Steam" menu), fuel used 4 times: +0x102FDC fuel
   383 -> 283 -> 183 -> 83 -> 0 (100 a use), +0x102FE0 20 -> 3 at the last use,
   +0x102FE4 a counter in the low byte (0x640000FC -> ...0x120, +6/+12 a use).
