@@ -29,7 +29,7 @@ internal sealed class MenuSpeed
     private readonly HashSet<int> _leftAlone = new();                // lines found at another speed (logged once)
     private readonly List<string> _open = new();
     private string _lastOpen = "";
-    private long _nextSearch;
+    private long _nextSearch, _nextCameraSearch;
 
     public string Error { get; private set; } = "";
     public string OpenMenus { get; private set; } = "none";
@@ -40,6 +40,7 @@ internal sealed class MenuSpeed
     {
         if (Error.Length > 0) return;
         if (_guiLine < 0 && !Find()) { OpenMenus = "menus not found yet"; return; }
+        if (_mainCameraLine < 0) FindMainCamera();   // it does not exist yet at the title screen
 
         _open.Clear();
         int guiUnits = 0;
@@ -133,6 +134,22 @@ internal sealed class MenuSpeed
         if (_guiLine < 0) return false;
         Log.Info($"[MenuTools] Menus on line {_guiLine} ({bestGui} menus), camera pans " + (_cameraLine >= 0 ? $"on line {_cameraLine}" : "not found") + (_mainCameraLine >= 0 ? $", main camera on line {_mainCameraLine}." : ", main camera not found."));
         return true;
+    }
+
+    // The main camera's line, looked for every 2 s until found (0.2.0 looked only
+    // once, at the title screen, before the camera exists).
+    private void FindMainCamera()
+    {
+        if (Environment.TickCount64 < _nextCameraSearch) return;
+        _nextCameraSearch = Environment.TickCount64 + 2000;
+        for (int line = 0; line < Lines; line++)
+        {
+            if (line == _guiLine || line == _cameraLine) continue;
+            if (!Units(line).Any(u => ClassOf(u) == MainCameraClass)) continue;
+            _mainCameraLine = line;
+            Log.Info($"[MenuTools] Main camera on line {line}.");
+            return;
+        }
     }
 
     private nint Line(int index) => _system + LinesOffset + index * LineSize;

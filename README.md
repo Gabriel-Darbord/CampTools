@@ -42,7 +42,14 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 
 ## Status
 
-### 0.2.0 (2026-12-20, in progress, not released)
+### 0.2.1 (2026-12-20, in progress, not released)
+
+- Looks for the main camera every 2 s until it is found: 0.2.0 looked once,
+  at the title screen, before the camera exists ("main camera not found" in
+  the log), so the quest-counter zoom stayed slow.
+- Not tried in game.
+
+### 0.2.0 (2026-12-20, installed 2026-12-20: main camera never found)
 
 - The zoom after "New quest" / "Join" at the quest counter runs faster too:
   it is played by the main camera (uMhCamera), on a line of its own with armour
