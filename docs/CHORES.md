@@ -63,3 +63,14 @@ which save fields that chore changed. Known from SharpPluginLoader's
   four fertilisers' remaining time (in quests?), +1 each, and +0x103410 a
   count of sol humide uses. A plain engrais is still to record (when one runs
   out).
+- 20:02:51-57, Vaporium ("Steam" menu), fuel used 4 times: +0x102FDC fuel
+  383 -> 283 -> 183 -> 83 -> 0 (100 a use), +0x102FE0 20 -> 3 at the last use,
+  +0x102FE4 a counter in the low byte (0x640000FC -> ...0x120, +6/+12 a use).
+  Rewards went to the item box: +0x3A544 +10 twice, +0x3C6E4 +10, and a new
+  entry at +0x3CB90 `{2686, 10}`: the item box is `{id, count}` pairs, 8
+  bytes, somewhere from +0x38xxx to past +0x3CB90.
+- 20:04:03, Ravitaillement (BoxItemMySet, apply a set): no pouch count
+  changed (the pouch was probably full already); a list at +0xEDF68 was
+  rewritten (`{id, count}`-like pairs shifted by one entry, e.g. 851/25,
+  1004/120, 1008/60): unknown, perhaps a recent-items list. To redo with a
+  set that really refills.
