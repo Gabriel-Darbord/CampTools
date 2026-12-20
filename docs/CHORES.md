@@ -158,4 +158,12 @@ which save fields that chore changed. Known from SharpPluginLoader's
   the four slots at +0x103074 + 0x10*k each fertiliser's remaining time, the
   sol humide adding to all of them; +0x103410 is probably "a fertiliser was
   added today". Fertilisers are bought with research points, not items.
+  The user then said it was the 1st line of the engrais list: slot k at
+  +0x103074 + 0x10*k is probably line k+1 of that list.
+- 22:29:27, crafting from the item box ("ItemMake", "ItemMakeList", count in
+  "NumSelectPouch"): 96 made at once from a one-ingredient recipe: item box
+  entry +0x38CE0 `{50, 96}` became `{0, 0}` (an entry that reaches 0 is
+  cleared, id included) and +0x38D84 544 -> 640 (+96). No zenny, no other
+  field: crafting only moves item box counts, so the game's craft function
+  (or the recipe table and the box) is all auto-craft needs.
 
