@@ -189,4 +189,14 @@ which save fields that chore changed. Known from SharpPluginLoader's
   RingShortcutEditor menu opened right after).
 - The user answered "Not now" for alchemy/melding at 22:31 (it comes back
   later in the list).
+- 22:47:56-22:48:15, quest reward screen, Take all: "Reward" shows at
+  22:47:56 while the quest still counts as running (DevGuide's inQuest is
+  true there; the quest ends at 22:48:22). On arrival the pouches' quest
+  items (ammo, materials) are emptied and a list at +0xEDFF4 shifts. "Take
+  all" (22:48:13, "RewardsList" opens, 22:48:15 applied): 7 item box counts
+  go up (+0x38D34 ... +0x3BAA4, +1 to +3 each); then the quest is settled:
+  zenny +0x94 +14400, +0x9C +600 (hunter points?), +0x90 98 -> 99 (rank or
+  quest count?), +0x10265C +750, and the float block near +0xF62A8 again.
+  So auto Take all = act at the "Reward" menu, which needs the screen's own
+  action (its key or the game function), still to find.
 
