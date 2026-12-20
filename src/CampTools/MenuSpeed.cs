@@ -59,11 +59,17 @@ internal sealed class MenuSpeed
     // loader's own speed lock. Untick to let it go.
     private const string PoogieClass = "uPugee";
     private const int Position = 0x160, CollisionPosition = 0xA50, AnimationLayer = 0x468;
-    private const long StillMs = 1000;
+    // 0.3.2: 0.3.1 waited for a whole second with under 0.5 of movement and
+    // Poogie was never held in game ("Moves around"). Now its position is sampled
+    // every 250 ms: it counts as standing when it moved less than 15 in the last
+    // half second, and it is held anyway after 5 s of looking.
+    private const long SampleMs = 250, WaitMs = 5000;
+    private const float StandingMove = 15;
     private nint _poogie, _poogieVtable, _poogieLayer;
-    private Vector3 _poogieHome, _poogieCollision, _poogieLast;
+    private Vector3 _poogieHome, _poogieCollision;
     private bool _poogieHeld, _poogieCollisionOk;
-    private long _poogieStillSince;
+    private readonly Queue<Vector3> _poogieSamples = new();
+    private long _poogieSeenAt, _poogieNextSample;
     private long _nextPoogieSearch;
 
     public void Update(Settings settings, bool inQuest)
@@ -157,14 +163,20 @@ internal sealed class MenuSpeed
         {
             _nextPoogieSearch = Environment.TickCount64 + 2000;
             nint found = 0;
+            int foundLine = -1;
             for (int line = 0; line < Lines && found == 0; line++)
+            {
                 found = Units(line).FirstOrDefault(u => ClassOf(u) == PoogieClass);
+                if (found != 0) foundLine = line;
+            }
             if (found != _poogie)
             {
                 DropPoogie(found == 0 ? "not here" : "seen");
                 _poogie = found;
                 _poogieVtable = found == 0 ? 0 : MemoryUtil.Read<nint>(found);
-                if (found != 0) { _poogieLast = MemoryUtil.Read<Vector3>(found + Position); _poogieStillSince = Environment.TickCount64; }
+                _poogieSamples.Clear();
+                _poogieSeenAt = _poogieNextSample = Environment.TickCount64;
+                if (found != 0) Log.Info($"[CampTools] Poogie found on line {foundLine}.");
             }
         }
         if (_poogie == 0) return;
@@ -178,8 +190,16 @@ internal sealed class MenuSpeed
             return;
         }
         var now = position;
-        if (Vector3.Distance(now, _poogieLast) > 0.5f) { _poogieLast = now; _poogieStillSince = Environment.TickCount64; Poogie = "waiting for it to stand still"; return; }
-        if (Environment.TickCount64 - _poogieStillSince < StillMs) return;
+        long time = Environment.TickCount64;
+        if (time >= _poogieNextSample)
+        {
+            _poogieNextSample = time + SampleMs;
+            _poogieSamples.Enqueue(now);
+            while (_poogieSamples.Count > 3) _poogieSamples.Dequeue();
+        }
+        float moved = _poogieSamples.Count == 3 ? Vector3.Distance(_poogieSamples.Peek(), now) : float.MaxValue;
+        bool standing = moved < StandingMove, waited = time - _poogieSeenAt >= WaitMs;
+        if (!standing && !waited) { Poogie = "waiting for it to stand still"; return; }
 
         _poogieHome = now;
         _poogieCollision = MemoryUtil.Read<Vector3>(_poogie + CollisionPosition);
@@ -189,7 +209,7 @@ internal sealed class MenuSpeed
         if (layerOk) { _poogieLayer = layer; new AnimationLayerComponent(layer).Pause(); }
         _poogieHeld = true;
         Poogie = layerOk ? "held still" : "held in place (animation not found)";
-        Log.Info($"[CampTools] Poogie held still at {now}" + (_poogieCollisionOk ? "" : " (collision position not used)") + (layerOk ? ", animation paused." : $", animation layer not found ({(layer == 0 ? "none" : ClassOf(layer))})."));
+        Log.Info($"[CampTools] Poogie held still at {now} ({(standing ? $"standing, moved {moved:0.#} in 0.5 s" : "after 5 s, still moving")})" + (_poogieCollisionOk ? "" : " (collision position not used)") + (layerOk ? ", animation paused." : $", animation layer not found ({(layer == 0 ? "none" : ClassOf(layer))})."));
     }
 
     // Lets Poogie go: unpauses its animation (only removes the loader's speed

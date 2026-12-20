@@ -45,7 +45,15 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 
 ## Status
 
-### 0.3.1 (2026-12-20, not tried in game)
+### 0.3.2 (2026-12-20, not tried in game)
+
+- Keep Poogie still: 0.3.1 never held Poogie ("Moves around"; no Poogie line
+  in the log, so found-but-never-still and not-found looked the same). It now
+  logs "Poogie found on line N", counts Poogie as standing when it moved less
+  than 15 in half a second (sampled every 250 ms), and holds it anyway after
+  5 s.
+
+### 0.3.1 (2026-12-20, installed 2026-12-20: Poogie still moved around)
 
 From the user's test of 0.3.0:
 - "Keep Poogie still" replaces "Send Poogie away" (same setting, on by
