@@ -149,4 +149,13 @@ which save fields that chore changed. Known from SharpPluginLoader's
   - So auto-safari is: results present (+0x104A08 != -1), collect, send
     with the same setup; the send costs research points. The game's own
     calls are still to find (writing these fields directly is not planned).
+- 22:03:41, harvest again: harvest slots +0x1030C0.. `{49,8} {42,8} {34,8}
+  {50,6}` zeroed; item box +0x38FE0 0 -> `{34, 8}`, a new entry for the new
+  crop 34: item box entries are `{id, count}` 8 bytes, confirmed.
+- 22:29:01, a plain engrais (not sol humide), added while running: research
+  points +0x98 -125, +0x103074 8 -> 9 (only the first of the four 0x10 slots),
+  +0x103410 0 -> 1. With the sol humide (-300, all four slots +1), this makes
+  the four slots at +0x103074 + 0x10*k each fertiliser's remaining time, the
+  sol humide adding to all of them; +0x103410 is probably "a fertiliser was
+  added today". Fertilisers are bought with research points, not items.
 
