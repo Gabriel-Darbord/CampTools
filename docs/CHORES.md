@@ -84,3 +84,9 @@ which save fields that chore changed. Known from SharpPluginLoader's
   "eat" call, not a save field.
 - 20:04:24, unknown small change before that (menus only CommonButtonAssign):
   +0xF60E8 3 -> 4 and +0xF62E8 float 45 -> 80.
+- 20:17:31, canteen meal with a ticket for everyone: the ticket was used at
+  the first choice ("for everyone", CommonSelectWindow under Kitchen00): item
+  box +0x3C594 181 -> 180 (the ticket's count); no zenny spent this time.
+- 20:17:14, quest return (Reward menu) for reference: +0x10265C +10 (a
+  points total?), +0x102718 4 -> 3, counters near +0x148558 +1 each
+  (hunt/quest counts?), a float block near +0xF62A8 changed.
