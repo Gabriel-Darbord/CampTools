@@ -199,4 +199,11 @@ which save fields that chore changed. Known from SharpPluginLoader's
   quest count?), +0x10265C +750, and the float block near +0xF62A8 again.
   So auto Take all = act at the "Reward" menu, which needs the screen's own
   action (its key or the game function), still to find.
+- 22:51:32-22:51:40, reward screen, Sell all (clicked, then a
+  CommonSelectWindow confirm): on arrival the pouches' quest items were
+  emptied and 5 item box counts went up (+0x3A484 ... +0x3C314, items that
+  go to the box whatever is chosen); after the confirm no other box count
+  changed and zenny +0x94 rose by 61700 together with the quest settlement
+  (+0x9C +800, +0x10265C +800): the sale is paid in zenny with the reward.
+- What the user identifies after quests: joyaux (decorations), 2026-12-20.
 
