@@ -43,3 +43,23 @@ hand in single player and presses Scroll Lock after it; the log then shows
 which save fields that chore changed. Known from SharpPluginLoader's
 `UserData`: item pouch +0x38080, item sets +0x738 (120 x 0x768), item record
 `{vtable, id, count}` 0x10 bytes.
+
+## Findings (watcher `save` rule, offsets in cUserData)
+
+- 2026-12-20 20:01, botany harvest collected ("Plant" menu): the harvest box
+  is 0x10-byte slots of `{id, count, ?, ?}` from about +0x1030C0 (here
+  4 kinds repeated: 49 x8, 42 x8, 101 x50, 50 x6), all set to 0; the item box
+  counts went up at +0x38CD4 (249 -> 289), +0x38CE4 (60 -> 90), +0x38F04
+  (274 -> 314), +0x38FD4 (1550 -> 1800), so item box entries look like
+  `{id, count}` 8 bytes apart, count at +4. To confirm with item ids.
+- The watcher labelled these "equipment box": its area table is too wide
+  there (to fix).
+- 20:02:06, one crop changed: +0x103050 101 -> 34 (a plot's crop item id;
+  plots near +0x103050).
+- 20:02:26, a fertiliser used (one confirmation): +0x98 research points
+  155235 -> 154935 (-300; zenny is +0x94), +0x103074/84/94/A4 8 -> 9 (one
+  field per 0x10 slot, four slots), +0x103410 0 -> 1. The user confirmed it
+  was the sol humide, the only item used: so the four fields are probably the
+  four fertilisers' remaining time (in quests?), +1 each, and +0x103410 a
+  count of sol humide uses. A plain engrais is still to record (when one runs
+  out).
