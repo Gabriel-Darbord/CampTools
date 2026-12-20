@@ -4,30 +4,67 @@ The user asked for CampTools to do the chores of the hub between missions by
 itself. Their game is in French and they only know the French names, so this
 file gives the French name first.
 
-## Chores
+## Goal and design (the user's direction, 2026-12-20)
 
-| French | English | What the mod does |
-| --- | --- | --- |
-| Argosy (commerce) | Argosy trade | Buy the items that are short (see Stocks). |
-| Safari des Pillards | Tailraider Safari | Collect the results and send the expedition again. |
-| Centre de botanique | Botanical Research | Collect the harvest and replant to keep stocks up (switch crops by need). Keep the fertilisers (engrais) going. "Sol humide" adds 5 days to the other fertilisers, so they never run out. |
-| Vaporium | Steamworks | Use the fuel and collect the rewards. |
-| Ravitaillement | Resupply | Item box -> inventory -> apply the item set, to refill the bag. |
-| Cantine | Canteen | Eat, optionally with a meal ticket, for everyone or just the hunter (user's choice each time, or a setting). |
-| Bestiaire | Hunter's notes | Open the new entries so their notifications go away. |
-| Intendance | (requests and deliveries) | Hand in the requests and deliveries that are ready. |
-| Tickets d'alchimie | (alchemy tickets) | Use them. |
-| (others) | | Anything else the user adds. |
+CampTools is for anyone, in any game state (some, all or no fertilisers
+running, any crops, any unlocks), not tuned to one player's habits. The goal
+is one: **keep stocks up**. Every chore is a source of items, and a planner
+decides what to do from the deficits against the stock targets.
 
-## Stocks
+### Stock targets
 
-- Default, nothing to set: keep a stock of every item that the bag or the
-  item sets use, and of every ingredient of their combinations, recursively
-  (potion -> herb + honey...).
-- Target 500 of each (whole numbers; the user's figure), with a detailed
-  per-item setting for those who want one.
-- Botany crops and Argosy purchases are chosen by what is furthest below its
-  target.
+- Default, nothing to set: every item the bag or the item sets use, and every
+  ingredient of their combinations, recursively (potion -> herb + honey...).
+- Target 500 of each (whole numbers; the user's figure), capped by what the
+  game allows; a per-item setting for those who want one.
+- Deficit = target - (item box + bag). Items the bag and sets use weigh more
+  than intermediate ingredients.
+
+### Sources (each one a chore)
+
+| French | English | Gives | Costs |
+| --- | --- | --- | --- |
+| Liste de combinaisons (?) | Crafting (item combinations) | the combined item | ingredients |
+| Boutique / provisions (?) | Provisions shop | shop items | zenny |
+| Centre de botanique | Botanical Research | crops (one item per plot) | fertilisers, time (quests) |
+| Argosy (commerce) | Argosy trade | the items it offers this visit | research points |
+| Safari des Pillards | Tailraider Safari | items by destination and target | research points (900 seen) |
+| Vaporium | Steamworks | random rewards, alchemy tickets | fuel |
+| Tickets d'alchimie / fusion (?) | Alchemy, melding | chosen items | tickets, melding points |
+| Ravitaillement | Resupply | the bag refilled from the box | box stock |
+
+Other hub chores, not stock sources but part of the round: Cantine (eat,
+optionally with a meal ticket, for everyone or just the hunter: a setting),
+Bestiaire (open new entries), Intendance (hand in ready requests and
+deliveries).
+
+### The round (back in the hub, single player, after one confirmation)
+
+1. Collect everything waiting: harvest, Safari results, Argosy deliveries,
+   Vaporium rewards, finished alchemy.
+2. Craft: for each deficit item with a recipe, by weight, craft as many as
+   the ingredients allow (ingredients that are themselves bag/set items keep
+   their own floor). Repeat until nothing more can be crafted.
+3. Work out the raw materials still missing (recursively through recipes),
+   then fill them from the cheapest source that has them:
+   - Shop: buy, within a zenny budget setting.
+   - Botany: give each plot the growable material with the largest deficit
+     (keep a plot as it is when its crop is still among the most needed, so
+     harvests are not lost); keep each fertiliser running that the player
+     owns or can buy (growth, quantity, sol humide...), whatever is running
+     now, adding one when it has few days left.
+   - Argosy: buy the offered items with a deficit, within a points budget.
+   - Safari: send it again; when it allows a choice, the destination and
+     target whose drops cover the largest deficits.
+   - Vaporium: use the fuel. Alchemy: use tickets on deficit items.
+4. Resupply the bag (apply the item set), craft again if the box changed.
+5. Show what was done; anything that could not be done (not enough zenny,
+   not unlocked) is listed, not guessed around.
+
+Data still to find: each chore's game function (so the game's own limits and
+costs apply), the recipe table and shop list (read from the game's data at
+run time, never shipped), fertiliser types and their remaining days, which
+plots grow what.
 
 ## Rules
 
@@ -65,9 +102,8 @@ which save fields that chore changed. Known from SharpPluginLoader's
   field per 0x10 slot, four slots), +0x103410 0 -> 1. The user confirmed it
   was the sol humide, the only item used: so the four fields are probably the
   four fertilisers' remaining time (in quests?), +1 each, and +0x103410 a
-  count of sol humide uses. A plain engrais does not need recording: the user always keeps sol
-  humide going, so the other engrais never run out (2026-12-20); auto-botany
-  only has to add sol humide.
+  count of sol humide uses. A plain engrais is still to record: adding one even while it runs (it
+  adds time), to see each fertiliser's field.
 - 20:02:51-57, Vaporium ("Steam" menu), fuel used 4 times: +0x102FDC fuel
   383 -> 283 -> 183 -> 83 -> 0 (100 a use), +0x102FE0 20 -> 3 at the last use,
   +0x102FE4 a counter in the low byte (0x640000FC -> ...0x120, +6/+12 a use).
