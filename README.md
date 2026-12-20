@@ -45,7 +45,7 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 
 ## Status
 
-### 0.3.0 (2026-12-20, in progress, not released)
+### 0.3.0 (2026-12-20, installed and tried in game 2026-12-20: Poogie gone, quest-board zoom and NPC talks faster)
 
 - Renamed from MenuTools: plugin folder `nativePC\plugins\CSharp\CampTools`,
   F9 section "Camp", settings in `%APPDATA%\CampTools\settings.json`
