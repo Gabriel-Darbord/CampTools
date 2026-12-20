@@ -45,7 +45,16 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 
 ## Status
 
-### 0.3.2 (2026-12-20, not tried in game)
+### 0.3.3 (2026-12-20, not tried in game)
+
+- Keep Poogie still: frozen right where it spawns (the user's ask). With
+  0.3.2 Poogie "moved up to me then froze": it was found up to 2 s late and
+  then waited up to 5 s, and the loader's animation hook never fired for it,
+  so the idle-animation swap fell back to the pause. Now it is looked for
+  every 250 ms outside quests and held the moment it is found (position,
+  collision position, animation paused). The animation swap is removed.
+
+### 0.3.2 (2026-12-20, installed 2026-12-20: Poogie ran up to the hunter, then froze)
 
 - Keep Poogie still: 0.3.1 never held Poogie ("Moves around"; no Poogie line
   in the log, so found-but-never-still and not-found looked the same). It now

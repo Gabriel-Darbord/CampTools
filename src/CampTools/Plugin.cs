@@ -56,13 +56,6 @@ public sealed class Plugin : IPlugin
     public void OnQuestEnter(int questId) => _inQuest = true;
     public void OnQuestLeave(int questId) => _inQuest = false;
 
-    // Keeps Poogie on its idle animation while it is held (Keep Poogie still).
-    public void OnEntityAnimation(SharpPluginLoader.Core.Entities.Entity entity, ref SharpPluginLoader.Core.Components.AnimationId animationId, ref float startFrame, ref float interFrame)
-    {
-        try { _speed.OnAnimation(entity.Instance, ref animationId); }
-        catch (Exception error) { Log.Error($"[CampTools] Poogie animation: {error.Message}"); }
-    }
-
     public void OnUpdate(float deltaTime)
     {
         if (_failed) return;
@@ -116,7 +109,7 @@ public sealed class Plugin : IPlugin
 
         bool noPoogie = settings.NoPoogie;
         if (ImGui.Checkbox("Keep Poogie still##CampTools", ref noPoogie)) { settings.NoPoogie = noPoogie; changed = true; }
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Once Poogie stands still, it stays there, not moving, so it cannot wander onto the quest board.\nUntick to let it go. Poogie: {_speed.Poogie}.");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Poogie stays frozen where it appears, so it cannot wander onto the quest board.\nUntick to let it go. Poogie: {_speed.Poogie}.");
 
         ImGui.TextColored(Dim, "Status:");
         ImGui.SameLine();
