@@ -47,6 +47,9 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 - Looks for the main camera every 2 s until it is found: 0.2.0 looked once,
   at the title screen, before the camera exists ("main camera not found" in
   the log), so the quest-counter zoom stayed slow.
+- "NPC talks too" (on by default): outside quests, the camera the game adds
+  when you talk to an NPC counts as an open menu, so the talk's opening (about
+  5 s with no menu, recorded with l'assistante) plays faster.
 - "Send Poogie away" (on by default): Poogie is held far under the floor so
   it cannot stand on the quest board and take the interaction; unticking puts
   it back where it was.

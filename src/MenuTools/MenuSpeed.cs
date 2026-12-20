@@ -22,6 +22,11 @@ internal sealed class MenuSpeed
     private const int Lines = 32, LinesOffset = 0x38, LineSize = 0xF8, LineFactor = 0x64, LineTop = 0x48;
     private const int UnitNext = 0x30, UnitFlags = 0x14, MaxUnits = 5000;
     private const string CameraClass = "uInterpolationCamera", MainCameraClass = "uMhCamera";
+    // 0.2.1: talking to an NPC (l'assistante, recorded 2026-12-20) plays about 5 s
+    // with no menu on screen, only a uMhSimpleCamera added to the main camera's
+    // line (it also appears for the quest-counter zoom and is gone otherwise).
+    // Outside quests, that camera counts as an open menu.
+    private const string TalkCameraClass = "uMhSimpleCamera";
 
     private nint _system;
     private int _guiLine = -1, _cameraLine = -1, _mainCameraLine = -1;
@@ -69,6 +74,8 @@ internal sealed class MenuSpeed
         if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; _poogie = 0; return; }   // the game rebuilt its lines: search again
         UpdatePoogie(settings.NoPoogie);
 
+        bool talking = settings.Talks && !inQuest && _mainCameraLine >= 0 && Units(_mainCameraLine).Any(u => ClassOf(u) == TalkCameraClass);
+        if (talking) _open.Add("NPC camera");
         float wanted = MenuRules.Wanted(settings, _open.Count, inQuest);
         Set(_guiLine, wanted);
         if (_cameraLine >= 0) Set(_cameraLine, settings.Camera ? wanted : 1);

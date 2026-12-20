@@ -59,5 +59,6 @@ public sealed class Settings
     public float Speed { get; set; } = MenuRules.DefaultSpeed;
     public bool Camera { get; set; } = true;     // the camera line (quest counter and NPC pans) too
     public bool InQuests { get; set; } = true;   // also while a quest runs (camp equipment box, start menu)
-    public bool NoPoogie { get; set; } = true;   // keep Poogie away (under the floor) so it cannot block the quest board
+    public bool NoPoogie { get; set; } = true;
+    public bool Talks { get; set; } = true;      // NPC talks (their camera) count as a menu, outside quests   // keep Poogie away (under the floor) so it cannot block the quest board
 }
