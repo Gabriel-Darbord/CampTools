@@ -1,4 +1,5 @@
 using SharpPluginLoader.Core;
+using SharpPluginLoader.Core.Components;
 using SharpPluginLoader.Core.Memory;
 using System.Numerics;
 
@@ -48,16 +49,21 @@ internal sealed class MenuSpeed
     public string Poogie { get; private set; } = "not seen yet";
 
     // Poogie (uPugee, on an NPC line) wanders onto the quest board and takes the
-    // interaction. While the setting is on it is held far under the floor every
-    // frame and put back where it was when the setting goes off. Its position is
-    // the usual unit position (+0x160, x y z floats; read live 2026-12-20: it
-    // stays put while Poogie idles).
+    // interaction. 0.3.0 held it far under the floor (+0x160 only): in game it
+    // stayed visible, pinned in place and running on the spot. The user then
+    // asked to keep it around, standing still (2026-12-20). So 0.3.1 waits until
+    // Poogie stands still for a second, then holds it there: position (+0x160)
+    // and collision position (+0xA50, SharpPluginLoader's Model layout, used only
+    // if it is within 100 of the position) written back every frame, and its
+    // animation layer (Model +0x468, class name checked) paused through the
+    // loader's own speed lock. Untick to let it go.
     private const string PoogieClass = "uPugee";
-    private const int Position = 0x160;
-    private const float Banish = 20000;
-    private nint _poogie, _poogieVtable;
-    private Vector3 _poogieHome;
-    private bool _poogieAway;
+    private const int Position = 0x160, CollisionPosition = 0xA50, AnimationLayer = 0x468;
+    private const long StillMs = 1000;
+    private nint _poogie, _poogieVtable, _poogieLayer;
+    private Vector3 _poogieHome, _poogieCollision, _poogieLast;
+    private bool _poogieHeld, _poogieCollisionOk;
+    private long _poogieStillSince;
     private long _nextPoogieSearch;
 
     public void Update(Settings settings, bool inQuest)
@@ -75,7 +81,7 @@ internal sealed class MenuSpeed
             guiUnits++;
             if (MenuRules.CountsAsMenu(name) && MenuRules.Shown(MemoryUtil.Read<uint>(unit + UnitFlags))) _open.Add(name);
         }
-        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; _poogie = 0; return; }   // the game rebuilt its lines: search again
+        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; DropPoogie("gone"); _npcLines.Clear(); return; }   // the game rebuilt its lines: search again
         UpdatePoogie(settings.NoPoogie);
 
         bool talking = settings.Talks && !inQuest && _mainCameraLine >= 0 && TalkCameraFresh();
@@ -88,6 +94,7 @@ internal sealed class MenuSpeed
             bool safe = MenuRules.SafeToSpeed(Units(_mainCameraLine).Select(ClassOf));
             Set(_mainCameraLine, settings.Camera && safe ? wanted : 1);
         }
+        UpdateNpcLines(talking ? wanted : 1);
         Applied = wanted;
 
         OpenMenus = MenuRules.Describe(_open);
@@ -96,6 +103,36 @@ internal sealed class MenuSpeed
             _lastOpen = OpenMenus;
             Log.Info($"[CampTools] Menus open: {OpenMenus}; speed x{wanted:0.##}" + (inQuest ? " (in a quest)" : ""));
         }
+    }
+
+    // 0.3.1: in 0.3.0 the talk itself ran faster (camera and NPC models share the
+    // main camera's line) but l'assistante's book menu then came after a pause:
+    // the NPCs' own logic (uNpcVillage, uAINpcVillage, on other lines) still ran
+    // at x1 and opened the menu on its own clock. While an NPC camera counts as a
+    // menu, the lines holding that logic (and no hunter, monster or Palico) get
+    // the same speed; looked for every 2 s while talking.
+    private readonly List<int> _npcLines = new();
+    private long _nextNpcSearch;
+    private void UpdateNpcLines(float factor)
+    {
+        if (factor != 1 && Environment.TickCount64 >= _nextNpcSearch)
+        {
+            _nextNpcSearch = Environment.TickCount64 + 2000;
+            var found = new List<int>();
+            for (int line = 0; line < Lines; line++)
+            {
+                if (line == _guiLine || line == _cameraLine || line == _mainCameraLine) continue;
+                var names = Units(line).Select(ClassOf).ToList();
+                if (names.Any(MenuRules.IsNpcLogic) && MenuRules.SafeToSpeed(names)) found.Add(line);
+            }
+            if (!found.SequenceEqual(_npcLines))
+            {
+                foreach (var old in _npcLines.Except(found)) Set(old, 1);
+                Log.Info("[CampTools] NPC logic on " + (found.Count == 0 ? "no line" : "lines " + string.Join(", ", found)) + ".");
+                _npcLines.Clear(); _npcLines.AddRange(found);
+            }
+        }
+        foreach (var line in _npcLines) Set(line, factor);
     }
 
     private bool TalkCameraFresh()
@@ -113,40 +150,57 @@ internal sealed class MenuSpeed
         UpdatePoogie(false);
     }
 
-    private void UpdatePoogie(bool banish)
+    private void UpdatePoogie(bool hold)
     {
-        if (_poogie != 0 && MemoryUtil.Read<nint>(_poogie) != _poogieVtable) { _poogie = 0; _poogieAway = false; }   // gone (area change)
-        if (banish && Environment.TickCount64 >= _nextPoogieSearch)
+        if (_poogie != 0 && MemoryUtil.Read<nint>(_poogie) != _poogieVtable) DropPoogie("gone");   // area change
+        if (hold && Environment.TickCount64 >= _nextPoogieSearch)
         {
             _nextPoogieSearch = Environment.TickCount64 + 2000;
             nint found = 0;
             for (int line = 0; line < Lines && found == 0; line++)
                 found = Units(line).FirstOrDefault(u => ClassOf(u) == PoogieClass);
-            if (found != _poogie) { _poogie = found; _poogieAway = false; _poogieVtable = found == 0 ? 0 : MemoryUtil.Read<nint>(found); }
-            if (found == 0) Poogie = "not here";
+            if (found != _poogie)
+            {
+                DropPoogie(found == 0 ? "not here" : "seen");
+                _poogie = found;
+                _poogieVtable = found == 0 ? 0 : MemoryUtil.Read<nint>(found);
+                if (found != 0) { _poogieLast = MemoryUtil.Read<Vector3>(found + Position); _poogieStillSince = Environment.TickCount64; }
+            }
         }
         if (_poogie == 0) return;
+        if (!hold) { if (_poogieHeld) { DropPoogie("free"); Log.Info("[CampTools] Poogie free again."); } return; }
 
         ref var position = ref MemoryUtil.GetRef<Vector3>(_poogie + Position);
-        if (banish)
-        {
-            if (!_poogieAway)
-            {
-                _poogieHome = position;
-                _poogieVtable = MemoryUtil.Read<nint>(_poogie);
-                _poogieAway = true;
-                Log.Info("[CampTools] Poogie sent away.");
-            }
-            position = _poogieHome with { Y = _poogieHome.Y - Banish };
-            Poogie = "sent away";
-        }
-        else if (_poogieAway)
+        if (_poogieHeld)
         {
             position = _poogieHome;
-            _poogieAway = false;
-            Poogie = "back";
-            Log.Info("[CampTools] Poogie back.");
+            if (_poogieCollisionOk) MemoryUtil.GetRef<Vector3>(_poogie + CollisionPosition) = _poogieCollision;
+            return;
         }
+        var now = position;
+        if (Vector3.Distance(now, _poogieLast) > 0.5f) { _poogieLast = now; _poogieStillSince = Environment.TickCount64; Poogie = "waiting for it to stand still"; return; }
+        if (Environment.TickCount64 - _poogieStillSince < StillMs) return;
+
+        _poogieHome = now;
+        _poogieCollision = MemoryUtil.Read<Vector3>(_poogie + CollisionPosition);
+        _poogieCollisionOk = MenuRules.Near(_poogieCollision, now, 100);
+        nint layer = MemoryUtil.Read<nint>(_poogie + AnimationLayer);
+        bool layerOk = layer != 0 && ClassOf(layer).Contains("AnimationLayer", StringComparison.Ordinal);
+        if (layerOk) { _poogieLayer = layer; new AnimationLayerComponent(layer).Pause(); }
+        _poogieHeld = true;
+        Poogie = layerOk ? "held still" : "held in place (animation not found)";
+        Log.Info($"[CampTools] Poogie held still at {now}" + (_poogieCollisionOk ? "" : " (collision position not used)") + (layerOk ? ", animation paused." : $", animation layer not found ({(layer == 0 ? "none" : ClassOf(layer))})."));
+    }
+
+    // Lets Poogie go: unpauses its animation (only removes the loader's speed
+    // lock, safe even if the object is already freed) and stops holding it.
+    private void DropPoogie(string status)
+    {
+        if (_poogieLayer != 0) new AnimationLayerComponent(_poogieLayer).Resume();
+        _poogieLayer = 0;
+        _poogieHeld = false;
+        if (status != "free") { _poogie = 0; _poogieVtable = 0; }
+        Poogie = status;
     }
 
     private void Set(int line, float factor)

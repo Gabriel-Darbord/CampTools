@@ -14,6 +14,8 @@ Require(MenuRules.Shown(0x1b) && !MenuRules.Shown(0xb) && !MenuRules.Shown(0x9),
 Require(MenuRules.SafeToSpeed(["uMhCamera", "uPlCombineArmor", "uGuideInsect", "uCatFace", "uMhModel"]), "Camera line seen in the field is safe");
 Require(!MenuRules.SafeToSpeed(["uMhCamera", "uPlayer"]) && !MenuRules.SafeToSpeed(["uMhCamera", "uEm001_00"]) && !MenuRules.SafeToSpeed(["uOtomo"]), "Hunter, monster, Palico not sped");
 Require(MenuRules.SafeToSpeed([]), "Empty line safe");
+Require(MenuRules.IsNpcLogic("uNpcVillage") && MenuRules.IsNpcLogic("uAINpcVillage") && !MenuRules.IsNpcLogic("uPugee") && !MenuRules.IsNpcLogic("uOtomo") && !MenuRules.IsNpcLogic("uGUINpc"), "NPC logic classes");
+Require(MenuRules.Near(new(1, 2, 3), new(1, 2, 50), 100) && !MenuRules.Near(new(1, 2, 3), new(1, 2, 500), 100) && !MenuRules.Near(new(float.NaN, 0, 0), new(0, 0, 0), 100), "Near positions");
 
 // Speed limits and when it applies.
 Require(MenuRules.Speed(20) == MenuRules.MaxSpeed && MenuRules.Speed(.2f) == 1 && MenuRules.Speed(float.NaN) == MenuRules.DefaultSpeed, "Speed clamp");

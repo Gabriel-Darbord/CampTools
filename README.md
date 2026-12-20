@@ -1,8 +1,8 @@
 # CampTools
 
 A SharpPluginLoader 2.0.0 plugin for Monster Hunter: World for everything
-between missions: the game's own menus and NPC talks run faster, Poogie stays
-out of the way, and camp chores are planned (`docs/CHORES.md`). Local only.
+between missions: the game's own menus and NPC talks run faster, Poogie stands
+still, and camp chores are planned (`docs/CHORES.md`). Local only.
 Called MenuTools until 0.2.1 (renamed 2026-12-20 at the user's request: it is
 no longer only about menus; HunterTools covers missions and the hunter).
 
@@ -44,6 +44,21 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 `vendor\spl-2.0.0` (hashes in `references.lock.json`; not shipped).
 
 ## Status
+
+### 0.3.1 (2026-12-20, not tried in game)
+
+From the user's test of 0.3.0:
+- "Keep Poogie still" replaces "Send Poogie away" (same setting, on by
+  default): 0.3.0's position write under the floor left Poogie visible,
+  pinned and running on the spot; the user asked to keep it around, standing
+  still. Once it stands still for a second, its position and collision
+  position (SharpPluginLoader's Model +0xA50, used only if near the position)
+  are held and its animation is paused with the loader's speed lock (Model
+  +0x468, class name checked). Untick to let it go.
+- NPC talks: l'assistante's book menu came after a pause once the faster talk
+  ended. The NPCs' own logic lines (uNpcVillage, uAINpcVillage; lines with no
+  hunter, monster or Palico) now get the same speed while an NPC camera counts
+  as a menu. Logged as "NPC logic on lines ...".
 
 ### 0.3.0 (2026-12-20, installed and tried in game 2026-12-20: Poogie gone, quest-board zoom and NPC talks faster)
 

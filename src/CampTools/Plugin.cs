@@ -108,8 +108,8 @@ public sealed class Plugin : IPlugin
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("Talking to l'assistante, a receptionist or another NPC in the hub plays faster.");
 
         bool noPoogie = settings.NoPoogie;
-        if (ImGui.Checkbox("Send Poogie away##CampTools", ref noPoogie)) { settings.NoPoogie = noPoogie; changed = true; }
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Poogie is held far under the floor so it cannot stand on the quest board.\nUntick to bring it back. Poogie: {_speed.Poogie}.");
+        if (ImGui.Checkbox("Keep Poogie still##CampTools", ref noPoogie)) { settings.NoPoogie = noPoogie; changed = true; }
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Once Poogie stands still, it stays there, not moving, so it cannot wander onto the quest board.\nUntick to let it go. Poogie: {_speed.Poogie}.");
 
         ImGui.TextColored(Dim, "Status:");
         ImGui.SameLine();

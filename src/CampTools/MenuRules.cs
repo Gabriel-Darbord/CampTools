@@ -29,6 +29,14 @@ public static class MenuRules
     public static bool SafeToSpeed(IEnumerable<string> classNames) =>
         !classNames.Any(c => c == "uPlayer" || c.StartsWith("uEm", StringComparison.Ordinal) || c.StartsWith("uOtomo", StringComparison.Ordinal));
 
+    // NPC logic units (uNpcVillage, uAINpcVillage...), sped during NPC talks.
+    public static bool IsNpcLogic(string className) =>
+        className.StartsWith("uNpc", StringComparison.Ordinal) || className.StartsWith("uAINpc", StringComparison.Ordinal);
+
+    // Whether two positions are within a distance (Poogie's collision position check).
+    public static bool Near(System.Numerics.Vector3 a, System.Numerics.Vector3 b, float distance) =>
+        float.IsFinite(a.X) && float.IsFinite(a.Y) && float.IsFinite(a.Z) && System.Numerics.Vector3.Distance(a, b) <= distance;
+
     public static bool Shown(uint flags) => (flags & ShownBit) != 0;
 
     public static float Speed(float value) => float.IsFinite(value) ? Math.Clamp(value, MinSpeed, MaxSpeed) : DefaultSpeed;
@@ -60,5 +68,5 @@ public sealed class Settings
     public bool Camera { get; set; } = true;     // the camera line (quest counter and NPC pans) too
     public bool InQuests { get; set; } = true;   // also while a quest runs (camp equipment box, start menu)
     public bool NoPoogie { get; set; } = true;
-    public bool Talks { get; set; } = true;      // NPC talks (their camera) count as a menu, outside quests   // keep Poogie away (under the floor) so it cannot block the quest board
+    public bool Talks { get; set; } = true;      // NPC talks (their camera) count as a menu, outside quests; NoPoogie: hold Poogie still where it stands
 }
