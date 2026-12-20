@@ -206,4 +206,11 @@ which save fields that chore changed. Known from SharpPluginLoader's
   changed and zenny +0x94 rose by 61700 together with the quest settlement
   (+0x9C +800, +0x10265C +800): the sale is paid in zenny with the reward.
 - What the user identifies after quests: joyaux (decorations), 2026-12-20.
+- 22:59:36-23:00:06, reward screen with joyaux identified (user, in chat):
+  on arrival 9 box counts rose (+0x3B644 ... +0x3C974); at 22:59:47 a large
+  change (harvest countdowns, research points +320, 250+ values) whose tail
+  the watcher cut at 80 lines; nothing else until the quest ended. So the
+  identification is either in the cut lines or not written before the
+  screen closes. The watcher now keeps full lists in logs\save-*.txt; the
+  guide asks to wait 3 s before identifying next time.
 
