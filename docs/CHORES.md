@@ -95,3 +95,21 @@ which save fields that chore changed. Known from SharpPluginLoader's
   is the alchemy ticket the Vaporium gave), then rewards collected
   (RewardsList): counts at +0x3F304..+0x3F734 went up by 1-2 (8 kinds): that
   range of the box holds the alchemy results (decorations? to check by id).
+- 2026-12-20 22:02:51-22:03:27, Safari ("Expedition" menu), collected and
+  sent again (one quest after the last send):
+  - Opening it with results ready: the result entries at +0x104A08 (0x48
+    apart, 5 here: `30000`, a count, `773`, three ids..., all set to
+    -1/0), and +0x103508/+0x103A48/+0x103F88 0 -> 13/13/12 (per-member
+    counters?).
+  - Collecting (22:02:55, RewardsList): 11 item box counts went up
+    (+0x38C84 ... +0x3B6D4), +0x1049F8 0 -> 7847407 (a time or id).
+  - Closing (22:03:01): the expedition block from +0x1044B8 to about
+    +0x104800 was cleared (it holds the members: Palico names as ASCII
+    near +0x104510, +0x104574, +0x1045B4) and +0x1034DC 5 -> 65535.
+  - Sending again (22:03:25, after a CommonSelectWindow confirm): research
+    points +0x98 -900, +0x1034DC 65535 -> 0, the block from +0x1044B8
+    written again (destination/members; +0x1044B8..C8 = 1, 6, 10, 6, 13).
+  - So auto-safari is: results present (+0x104A08 != -1), collect, send
+    with the same setup; the send costs research points. The game's own
+    calls are still to find (writing these fields directly is not planned).
+
