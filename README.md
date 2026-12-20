@@ -47,6 +47,9 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
 - Looks for the main camera every 2 s until it is found: 0.2.0 looked once,
   at the title screen, before the camera exists ("main camera not found" in
   the log), so the quest-counter zoom stayed slow.
+- "Send Poogie away" (on by default): Poogie is held far under the floor so
+  it cannot stand on the quest board and take the interaction; unticking puts
+  it back where it was.
 - Not tried in game.
 
 ### 0.2.0 (2026-12-20, installed 2026-12-20: main camera never found)

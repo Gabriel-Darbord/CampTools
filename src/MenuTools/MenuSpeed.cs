@@ -1,5 +1,6 @@
 using SharpPluginLoader.Core;
 using SharpPluginLoader.Core.Memory;
+using System.Numerics;
 
 namespace MenuTools;
 
@@ -35,6 +36,20 @@ internal sealed class MenuSpeed
     public string OpenMenus { get; private set; } = "none";
     public float Applied { get; private set; } = 1;
     public bool CameraFound => _cameraLine >= 0;
+    public string Poogie { get; private set; } = "not seen yet";
+
+    // Poogie (uPugee, on an NPC line) wanders onto the quest board and takes the
+    // interaction. While the setting is on it is held far under the floor every
+    // frame and put back where it was when the setting goes off. Its position is
+    // the usual unit position (+0x160, x y z floats; read live 2026-12-20: it
+    // stays put while Poogie idles).
+    private const string PoogieClass = "uPugee";
+    private const int Position = 0x160;
+    private const float Banish = 20000;
+    private nint _poogie, _poogieVtable;
+    private Vector3 _poogieHome;
+    private bool _poogieAway;
+    private long _nextPoogieSearch;
 
     public void Update(Settings settings, bool inQuest)
     {
@@ -51,7 +66,8 @@ internal sealed class MenuSpeed
             guiUnits++;
             if (MenuRules.CountsAsMenu(name) && MenuRules.Shown(MemoryUtil.Read<uint>(unit + UnitFlags))) _open.Add(name);
         }
-        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; return; }   // the game rebuilt its lines: search again
+        if (guiUnits == 0) { Restore(); _guiLine = _cameraLine = _mainCameraLine = -1; _poogie = 0; return; }   // the game rebuilt its lines: search again
+        UpdatePoogie(settings.NoPoogie);
 
         float wanted = MenuRules.Wanted(settings, _open.Count, inQuest);
         Set(_guiLine, wanted);
@@ -76,6 +92,43 @@ internal sealed class MenuSpeed
     {
         foreach (var line in _written.Keys.ToArray()) Set(line, 1);
         Applied = 1;
+        UpdatePoogie(false);
+    }
+
+    private void UpdatePoogie(bool banish)
+    {
+        if (_poogie != 0 && MemoryUtil.Read<nint>(_poogie) != _poogieVtable) { _poogie = 0; _poogieAway = false; }   // gone (area change)
+        if (banish && Environment.TickCount64 >= _nextPoogieSearch)
+        {
+            _nextPoogieSearch = Environment.TickCount64 + 2000;
+            nint found = 0;
+            for (int line = 0; line < Lines && found == 0; line++)
+                found = Units(line).FirstOrDefault(u => ClassOf(u) == PoogieClass);
+            if (found != _poogie) { _poogie = found; _poogieAway = false; _poogieVtable = found == 0 ? 0 : MemoryUtil.Read<nint>(found); }
+            if (found == 0) Poogie = "not here";
+        }
+        if (_poogie == 0) return;
+
+        ref var position = ref MemoryUtil.GetRef<Vector3>(_poogie + Position);
+        if (banish)
+        {
+            if (!_poogieAway)
+            {
+                _poogieHome = position;
+                _poogieVtable = MemoryUtil.Read<nint>(_poogie);
+                _poogieAway = true;
+                Log.Info("[MenuTools] Poogie sent away.");
+            }
+            position = _poogieHome with { Y = _poogieHome.Y - Banish };
+            Poogie = "sent away";
+        }
+        else if (_poogieAway)
+        {
+            position = _poogieHome;
+            _poogieAway = false;
+            Poogie = "back";
+            Log.Info("[MenuTools] Poogie back.");
+        }
     }
 
     private void Set(int line, float factor)

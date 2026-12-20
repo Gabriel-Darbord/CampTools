@@ -96,6 +96,10 @@ public sealed class Plugin : IPlugin
         if (ImGui.Checkbox("During quests too##MenuTools", ref inQuests)) { settings.InQuests = inQuests; changed = true; }
         if (ImGui.IsItemHovered()) ImGui.SetTooltip("Camp equipment box, start menu, item box in a quest.\nWhile a menu is open, some visual effects and HUD animations also run faster.");
 
+        bool noPoogie = settings.NoPoogie;
+        if (ImGui.Checkbox("Send Poogie away##MenuTools", ref noPoogie)) { settings.NoPoogie = noPoogie; changed = true; }
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip($"Poogie is held far under the floor so it cannot stand on the quest board.\nUntick to bring it back. Poogie: {_speed.Poogie}.");
+
         ImGui.TextColored(Dim, "Status:");
         ImGui.SameLine();
         ImGui.PushTextWrapPos(ImGui.GetCursorPosX() + 420);
