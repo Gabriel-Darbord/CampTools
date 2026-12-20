@@ -166,4 +166,8 @@ which save fields that chore changed. Known from SharpPluginLoader's
   cleared, id included) and +0x38D84 544 -> 640 (+96). No zenny, no other
   field: crafting only moves item box counts, so the game's craft function
   (or the recipe table and the box) is all auto-craft needs.
+- 22:31:14, provisions shop ("ItemShop", count in "NumSelectPrice"): 4000
+  of one item bought at once for 8000 zenny (2 each): zenny +0x94 -8000,
+  item box +0x396E4 1993 -> 5993. Nothing else in the save. The box holds
+  more than 1000 of an item (5993 here), so 500-per-item targets fit.
 
