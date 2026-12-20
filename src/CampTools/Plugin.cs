@@ -56,6 +56,13 @@ public sealed class Plugin : IPlugin
     public void OnQuestEnter(int questId) => _inQuest = true;
     public void OnQuestLeave(int questId) => _inQuest = false;
 
+    // Keeps Poogie on its idle animation while it is held (Keep Poogie still).
+    public void OnEntityAnimation(SharpPluginLoader.Core.Entities.Entity entity, ref SharpPluginLoader.Core.Components.AnimationId animationId, ref float startFrame, ref float interFrame)
+    {
+        try { _speed.OnAnimation(entity.Instance, ref animationId); }
+        catch (Exception error) { Log.Error($"[CampTools] Poogie animation: {error.Message}"); }
+    }
+
     public void OnUpdate(float deltaTime)
     {
         if (_failed) return;

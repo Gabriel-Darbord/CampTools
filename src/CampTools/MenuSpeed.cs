@@ -70,6 +70,15 @@ internal sealed class MenuSpeed
     private bool _poogieHeld, _poogieCollisionOk;
     private readonly Queue<Vector3> _poogieSamples = new();
     private long _poogieSeenAt, _poogieNextSample;
+    // 0.3.2 also: pausing the animation froze Poogie "in an odd pose" (user,
+    // 2026-12-20, with 0.3.1). Now the animation Poogie plays while standing is
+    // learned from the loader's animation hook (OnEntityAnimation), and while
+    // held every other animation it starts (walking) is replaced by that one,
+    // so it keeps its own idle loop. Paused only if no standing animation was
+    // seen yet.
+    private uint _poogieAnimation, _poogieIdle;
+    private bool _poogieRedirect;
+    private int _redirectLogs;
     private long _nextPoogieSearch;
 
     public void Update(Settings settings, bool inQuest)
@@ -199,6 +208,7 @@ internal sealed class MenuSpeed
         }
         float moved = _poogieSamples.Count == 3 ? Vector3.Distance(_poogieSamples.Peek(), now) : float.MaxValue;
         bool standing = moved < StandingMove, waited = time - _poogieSeenAt >= WaitMs;
+        if (standing && _poogieAnimation != 0) _poogieIdle = _poogieAnimation;   // what it plays while standing
         if (!standing && !waited) { Poogie = "waiting for it to stand still"; return; }
 
         _poogieHome = now;
@@ -206,10 +216,13 @@ internal sealed class MenuSpeed
         _poogieCollisionOk = MenuRules.Near(_poogieCollision, now, 100);
         nint layer = MemoryUtil.Read<nint>(_poogie + AnimationLayer);
         bool layerOk = layer != 0 && ClassOf(layer).Contains("AnimationLayer", StringComparison.Ordinal);
-        if (layerOk) { _poogieLayer = layer; new AnimationLayerComponent(layer).Pause(); }
+        _poogieRedirect = _poogieIdle != 0;
+        if (!_poogieRedirect && layerOk) { _poogieLayer = layer; new AnimationLayerComponent(layer).Pause(); }
+        if (_poogieRedirect && layerOk && _poogieAnimation != _poogieIdle) new AnimationLayerComponent(layer).DoAnimation(_poogieIdle);
         _poogieHeld = true;
-        Poogie = layerOk ? "held still" : "held in place (animation not found)";
-        Log.Info($"[CampTools] Poogie held still at {now} ({(standing ? $"standing, moved {moved:0.#} in 0.5 s" : "after 5 s, still moving")})" + (_poogieCollisionOk ? "" : " (collision position not used)") + (layerOk ? ", animation paused." : $", animation layer not found ({(layer == 0 ? "none" : ClassOf(layer))})."));
+        Poogie = _poogieRedirect ? "held still, idling" : layerOk ? "held still (paused)" : "held in place (animation not found)";
+        Log.Info($"[CampTools] Poogie held still at {now} ({(standing ? $"standing, moved {moved:0.#} in 0.5 s" : "after 5 s, still moving")})" + (_poogieCollisionOk ? "" : " (collision position not used)")
+            + (_poogieRedirect ? $", idle animation {new AnimationId(_poogieIdle)} kept (others replaced)." : layerOk ? ", no standing animation seen: animation paused." : $", animation layer not found ({(layer == 0 ? "none" : ClassOf(layer))})."));
     }
 
     // Lets Poogie go: unpauses its animation (only removes the loader's speed
@@ -219,8 +232,22 @@ internal sealed class MenuSpeed
         if (_poogieLayer != 0) new AnimationLayerComponent(_poogieLayer).Resume();
         _poogieLayer = 0;
         _poogieHeld = false;
-        if (status != "free") { _poogie = 0; _poogieVtable = 0; }
+        _poogieRedirect = false;
+        if (status != "free") { _poogie = 0; _poogieVtable = 0; _poogieAnimation = _poogieIdle = 0; }
         Poogie = status;
+    }
+
+    // From the loader's animation hook (game thread): remembers what Poogie
+    // plays, and while it is held replaces anything but its idle animation.
+    public void OnAnimation(nint entity, ref AnimationId animation)
+    {
+        if (entity == 0 || entity != _poogie) return;
+        if (_poogieHeld && _poogieRedirect && animation.FullId != _poogieIdle)
+        {
+            if (_redirectLogs++ < 10) Log.Info($"[CampTools] Poogie: animation {animation} replaced by idle {new AnimationId(_poogieIdle)}.");
+            animation = new AnimationId(_poogieIdle);
+        }
+        _poogieAnimation = animation.FullId;
     }
 
     private void Set(int line, float factor)

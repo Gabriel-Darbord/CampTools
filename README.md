@@ -51,7 +51,12 @@ HunterTools' toolchain; git-ignored), runs the offline checks and stages
   in the log, so found-but-never-still and not-found looked the same). It now
   logs "Poogie found on line N", counts Poogie as standing when it moved less
   than 15 in half a second (sampled every 250 ms), and holds it anyway after
-  5 s.
+  5 s. (0.3.1 did hold it, about 14 s after the user's "Moves around".)
+- Keep Poogie still, no frozen pose: 0.3.1's paused animation left Poogie
+  "frozen in an odd pose". The animation it plays while standing is learned
+  from the loader's animation hook, and while it is held every other
+  animation it starts is replaced by that one, so it idles naturally. It is
+  paused only if no standing animation was seen.
 
 ### 0.3.1 (2026-12-20, installed 2026-12-20: no pause before the book; Poogie still moved around)
 
