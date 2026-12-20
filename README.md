@@ -29,6 +29,8 @@ The game log (`nativePC\plugins\CSharp\Loader\SharpPluginLoader.log`) gets a
 
 - Bulk-delete investigations by criteria, with a preview and a save copy.
 - Alphabetical (searchable) skill list for decoration sorting and filters.
+- Camp chores between missions: Argosy, Safari, botany (with "sol humide"), Vaporium, resupply, keeping 500 of every bag and item-set item and their recipe ingredients. Plan in `docs/CHORES.md`.
+- Quest counter: the second zoom after choosing new/join quest is not sped up yet.
 
 ## Build
 
