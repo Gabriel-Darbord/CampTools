@@ -13,7 +13,11 @@ file gives the French name first.
 | Centre de botanique | Botanical Research | Collect the harvest and replant to keep stocks up (switch crops by need). Keep the fertilisers (engrais) going. "Sol humide" adds 5 days to the other fertilisers, so they never run out. |
 | Vaporium | Steamworks | Use the fuel and collect the rewards. |
 | Ravitaillement | Resupply | Item box -> inventory -> apply the item set, to refill the bag. |
-| (others) | | Anything else in the hub between missions: to list with the user (for example the canteen meal). |
+| Cantine | Canteen | Eat, optionally with a meal ticket, for everyone or just the hunter (user's choice each time, or a setting). |
+| Bestiaire | Hunter's notes | Open the new entries so their notifications go away. |
+| Intendance | (requests and deliveries) | Hand in the requests and deliveries that are ready. |
+| Tickets d'alchimie | (alchemy tickets) | Use them. |
+| (others) | | Anything else the user adds. |
 
 ## Stocks
 
