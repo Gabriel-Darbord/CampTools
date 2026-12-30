@@ -1,8 +1,7 @@
 # Camp chores (planned, 2026-12-20)
 
 The user asked for CampTools to do the chores of the hub between missions by
-itself. Their game is in French and they only know the French names, so this
-file gives the French name first.
+itself.
 
 ## Goal and design (the user's direction, 2026-12-20)
 
@@ -22,16 +21,16 @@ decides what to do from the deficits against the stock targets.
 
 ### Sources (each one a chore)
 
-| French | English | Gives | Costs |
-| --- | --- | --- | --- |
-| Liste de combinaisons (?) | Crafting (item combinations) | the combined item | ingredients |
-| Boutique / provisions (?) | Provisions shop | shop items | zenny |
-| Centre de botanique | Botanical Research | crops (one item per plot) | fertilisers, time (quests) |
-| Argosy (commerce) | Argosy trade | the items it offers this visit | research points |
-| Safari des Pillards | Tailraider Safari | items by destination and target | research points (900 seen) |
-| Vaporium | Steamworks | random rewards, alchemy tickets | fuel |
-| Tickets d'alchimie / fusion (?) | Alchemy, melding | chosen items | tickets, melding points |
-| Ravitaillement | Resupply | the bag refilled from the box | box stock |
+| Source | Gives | Costs |
+| --- | --- | --- |
+| Crafting (item combinations) | the combined item | ingredients |
+| Provisions shop | shop items | zenny |
+| Botanical Research | crops (one item per plot) | fertilisers, time (quests) |
+| Argosy trade | the items it offers this visit | research points |
+| Tailraider Safari | items by destination and target | research points (900 seen) |
+| Steamworks | random rewards, alchemy tickets | fuel |
+| Alchemy, melding | chosen items | tickets, melding points |
+| Resupply | the bag refilled from the box | box stock |
 
 After each quest (the user's ask, 2026-12-20): settings to Take all or Sell
 all on the reward screen automatically, and to identify automatically (what
@@ -40,15 +39,15 @@ actions, so the game's rules (box full, prices) apply; a notice says what was
 done. Sell all is off by default and, being irreversible, asks in game once
 per session before its first use.
 
-Other hub chores, not stock sources but part of the round: Cantine (eat,
+Other hub chores, not stock sources but part of the round: Canteen (eat,
 optionally with a meal ticket, for everyone or just the hunter: a setting),
-Bestiaire (open new entries), Intendance (hand in ready requests and
+monster field guide (open new entries), Resource Center (hand in ready requests and
 deliveries).
 
 ### The round (back in the hub, single player, after one confirmation)
 
 1. Collect everything waiting: harvest, Safari results, Argosy deliveries,
-   Vaporium rewards, finished alchemy.
+   Steamworks rewards, finished alchemy.
 2. Craft: for each deficit item with a recipe, by weight, craft as many as
    the ingredients allow (ingredients that are themselves bag/set items keep
    their own floor). Repeat until nothing more can be crafted.
@@ -58,12 +57,12 @@ deliveries).
    - Botany: give each plot the growable material with the largest deficit
      (keep a plot as it is when its crop is still among the most needed, so
      harvests are not lost); keep each fertiliser running that the player
-     owns or can buy (growth, quantity, sol humide...), whatever is running
+     owns or can buy (growth, quantity, Soft Soil...), whatever is running
      now, adding one when it has few days left.
    - Argosy: buy the offered items with a deficit, within a points budget.
    - Safari: send it again; when it allows a choice, the destination and
      target whose drops cover the largest deficits.
-   - Vaporium: use the fuel. Alchemy: use tickets on deficit items.
+   - Steamworks: use the fuel. Alchemy: use tickets on deficit items.
 4. Resupply the bag (apply the item set), craft again if the box changed.
 5. Show what was done; anything that could not be done (not enough zenny,
    not unlocked) is listed, not guessed around.
@@ -107,17 +106,17 @@ which save fields that chore changed. Known from SharpPluginLoader's
 - 20:02:26, a fertiliser used (one confirmation): +0x98 research points
   155235 -> 154935 (-300; zenny is +0x94), +0x103074/84/94/A4 8 -> 9 (one
   field per 0x10 slot, four slots), +0x103410 0 -> 1. The user confirmed it
-  was the sol humide, the only item used: so the four fields are probably the
+  was the Soft Soil, the only item used: so the four fields are probably the
   four fertilisers' remaining time (in quests?), +1 each, and +0x103410 a
-  count of sol humide uses. A plain engrais is still to record: adding one even while it runs (it
+  count of Soft Soil uses. A plain fertiliser is still to record: adding one even while it runs (it
   adds time), to see each fertiliser's field.
-- 20:02:51-57, Vaporium ("Steam" menu), fuel used 4 times: +0x102FDC fuel
+- 20:02:51-57, Steamworks ("Steam" menu), fuel used 4 times: +0x102FDC fuel
   383 -> 283 -> 183 -> 83 -> 0 (100 a use), +0x102FE0 20 -> 3 at the last use,
   +0x102FE4 a counter in the low byte (0x640000FC -> ...0x120, +6/+12 a use).
   Rewards went to the item box: +0x3A544 +10 twice, +0x3C6E4 +10, and a new
   entry at +0x3CB90 `{2686, 10}`: the item box is `{id, count}` pairs, 8
   bytes, somewhere from +0x38xxx to past +0x3CB90.
-- 20:04:03, Ravitaillement (BoxItemMySet, apply a set): no pouch count
+- 20:04:03, Resupply (BoxItemMySet, apply a set): no pouch count
   changed (the pouch was probably full already); a list at +0xEDF68 was
   rewritten (`{id, count}`-like pairs shifted by one entry, e.g. 851/25,
   1004/120, 1008/60): unknown, perhaps a recent-items list. To redo with a
@@ -136,7 +135,7 @@ which save fields that chore changed. Known from SharpPluginLoader's
   (hunt/quest counts?), a float block near +0xF62A8 changed.
 - 20:18:11-21, alchemy ("Maka" menu, NumSelectPouch for the count): 10
   tickets used at once: item box entry +0x3CB90 `{2686, 10}` cleared (so 2686
-  is the alchemy ticket the Vaporium gave), then rewards collected
+  is the alchemy ticket the Steamworks gave), then rewards collected
   (RewardsList): counts at +0x3F304..+0x3F734 went up by 1-2 (8 kinds): that
   range of the box holds the alchemy results (decorations? to check by id).
 - 2026-12-20 22:02:51-22:03:27, Safari ("Expedition" menu), collected and
@@ -159,13 +158,13 @@ which save fields that chore changed. Known from SharpPluginLoader's
 - 22:03:41, harvest again: harvest slots +0x1030C0.. `{49,8} {42,8} {34,8}
   {50,6}` zeroed; item box +0x38FE0 0 -> `{34, 8}`, a new entry for the new
   crop 34: item box entries are `{id, count}` 8 bytes, confirmed.
-- 22:29:01, a plain engrais (not sol humide), added while running: research
+- 22:29:01, a plain fertiliser (not Soft Soil), added while running: research
   points +0x98 -125, +0x103074 8 -> 9 (only the first of the four 0x10 slots),
-  +0x103410 0 -> 1. With the sol humide (-300, all four slots +1), this makes
+  +0x103410 0 -> 1. With the Soft Soil (-300, all four slots +1), this makes
   the four slots at +0x103074 + 0x10*k each fertiliser's remaining time, the
-  sol humide adding to all of them; +0x103410 is probably "a fertiliser was
+  Soft Soil adding to all of them; +0x103410 is probably "a fertiliser was
   added today". Fertilisers are bought with research points, not items.
-  The user then said it was the 1st line of the engrais list: slot k at
+  The user then said it was the 1st line of the fertiliser list: slot k at
   +0x103074 + 0x10*k is probably line k+1 of that list.
 - 22:29:27, crafting from the item box ("ItemMake", "ItemMakeList", count in
   "NumSelectPouch"): 96 made at once from a one-ingredient recipe: item box
@@ -177,7 +176,7 @@ which save fields that chore changed. Known from SharpPluginLoader's
   of one item bought at once for 8000 zenny (2 each): zenny +0x94 -8000,
   item box +0x396E4 1993 -> 5993. Nothing else in the save. The box holds
   more than 1000 of an item (5993 here), so 500-per-item targets fit.
-- 22:32:41, Ravitaillement redone after a mission (BoxItemMySet, confirm in
+- 22:32:41, Resupply redone after a mission (BoxItemMySet, confirm in
   CommonSelectWindow): applying the set moves items both ways between the
   bag and the box to match the set: bag slot at +0x3808C (count) 1 -> 2 with
   the box entry +0x38A34 153 -> 152; the bag slot at +0x381E8 `{101, 20}`
@@ -205,8 +204,8 @@ which save fields that chore changed. Known from SharpPluginLoader's
   go to the box whatever is chosen); after the confirm no other box count
   changed and zenny +0x94 rose by 61700 together with the quest settlement
   (+0x9C +800, +0x10265C +800): the sale is paid in zenny with the reward.
-- What the user identifies after quests: joyaux (decorations), 2026-12-20.
-- 22:59:36-23:00:06, reward screen with joyaux identified (user, in chat):
+- What the user identifies after quests: decorations, 2026-12-20.
+- 22:59:36-23:00:06, reward screen with decorations identified (user, in chat):
   on arrival 9 box counts rose (+0x3B644 ... +0x3C974); at 22:59:47 a large
   change (harvest countdowns, research points +320, 250+ values) whose tail
   the watcher cut at 80 lines; nothing else until the quest ended. So the

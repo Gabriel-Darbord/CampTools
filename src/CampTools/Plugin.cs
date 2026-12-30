@@ -105,7 +105,7 @@ public sealed class Plugin : IPlugin
 
         bool talks = settings.Talks;
         if (ImGui.Checkbox("NPC talks too##CampTools", ref talks)) { settings.Talks = talks; changed = true; }
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Talking to l'assistante, a receptionist or another NPC in the hub plays faster.");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Talking to the Handler, a receptionist or another NPC in the hub plays faster.");
 
         bool noPoogie = settings.NoPoogie;
         if (ImGui.Checkbox("Keep Poogie still##CampTools", ref noPoogie)) { settings.NoPoogie = noPoogie; changed = true; }

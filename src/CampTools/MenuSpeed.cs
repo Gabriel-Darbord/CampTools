@@ -23,7 +23,7 @@ internal sealed class MenuSpeed
     private const int Lines = 32, LinesOffset = 0x38, LineSize = 0xF8, LineFactor = 0x64, LineTop = 0x48;
     private const int UnitNext = 0x30, UnitFlags = 0x14, MaxUnits = 5000;
     private const string CameraClass = "uInterpolationCamera", MainCameraClass = "uMhCamera";
-    // 0.2.1: talking to an NPC (l'assistante, recorded 2026-12-20) plays about 5 s
+    // 0.2.1: talking to an NPC (the Handler, recorded 2026-12-20) plays about 5 s
     // with no menu on screen, only a uMhSimpleCamera added to the main camera's
     // line (it also appears for the quest-counter zoom and is gone otherwise).
     // Outside quests, that camera counts as an open menu, for 15 s at most per
@@ -107,7 +107,7 @@ internal sealed class MenuSpeed
     }
 
     // 0.3.1: in 0.3.0 the talk itself ran faster (camera and NPC models share the
-    // main camera's line) but l'assistante's book menu then came after a pause:
+    // main camera's line) but the Handler's book menu then came after a pause:
     // the NPCs' own logic (uNpcVillage, uAINpcVillage, on other lines) still ran
     // at x1 and opened the menu on its own clock. While an NPC camera counts as a
     // menu, the lines holding that logic (and no hunter, monster or Palico) get

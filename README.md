@@ -32,7 +32,7 @@ The game log (`nativePC\plugins\CSharp\Loader\SharpPluginLoader.log`) gets a
 
 - Bulk-delete investigations by criteria, with a preview and a save copy.
 - Alphabetical (searchable) skill list for decoration sorting and filters.
-- Camp chores between missions: Argosy, Safari, botany (with "sol humide"), Vaporium, resupply, keeping 500 of every bag and item-set item and their recipe ingredients. Plan in `docs/CHORES.md`.
+- Camp chores between missions: Argosy, Safari, botany (with Soft Soil), Steamworks, resupply, keeping 500 of every bag and item-set item and their recipe ingredients. Plan in `docs/CHORES.md`.
 - (Done in 0.2.0: the quest-counter zoom.)
 
 ## Build
@@ -77,7 +77,7 @@ From the user's test of 0.3.0:
   position (SharpPluginLoader's Model +0xA50, used only if near the position)
   are held and its animation is paused with the loader's speed lock (Model
   +0x468, class name checked). Untick to let it go.
-- NPC talks: l'assistante's book menu came after a pause once the faster talk
+- NPC talks: the Handler's book menu came after a pause once the faster talk
   ended. The NPCs' own logic lines (uNpcVillage, uAINpcVillage; lines with no
   hunter, monster or Palico) now get the same speed while an NPC camera counts
   as a menu. Logged as "NPC logic on lines ...".
@@ -97,7 +97,7 @@ From the user's test of 0.3.0:
   the log), so the quest-counter zoom stayed slow.
 - "NPC talks too" (on by default): outside quests, the camera the game adds
   when you talk to an NPC counts as an open menu, so the talk's opening (about
-  5 s with no menu, recorded with l'assistante) plays faster.
+  5 s with no menu, recorded with the Handler) plays faster.
 - "Send Poogie away" (on by default): Poogie is held far under the floor so
   it cannot stand on the quest board and take the interaction; unticking puts
   it back where it was.
